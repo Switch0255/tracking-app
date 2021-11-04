@@ -4,7 +4,7 @@
 
 **Gruppe 10:** Marc Böger, Marlon Drolsbach, Bastian Röth, Sujaya Shrestha
 
-**Dozent: ** Prof. Dr.-Ing. Seyed Eghbal Ghobadi
+**Dozent:** Prof. Dr.-Ing. Seyed Eghbal Ghobadi
 
 
 
@@ -14,7 +14,7 @@ Geräte anhand ihrer GPS-Daten auf einer Karte lokalisieren.
 
 
 
-#### Features
+### Features
 
 
 
