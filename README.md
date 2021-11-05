@@ -7,7 +7,7 @@
 **Dozent: ** Prof. Dr.-Ing. Seyed Eghbal Ghobadi
 
 
-
+test
 ### In a nutshell
 
 Geräte anhand ihrer GPS-Daten auf einer Karte lokalisieren.
@@ -18,3 +18,4 @@ Geräte anhand ihrer GPS-Daten auf einer Karte lokalisieren.
 
 
 
+faf

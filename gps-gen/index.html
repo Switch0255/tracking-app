@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="style.css" rel="stylesheet">
+    <title>GPS Generator</title>
+</head>
+<body>
+<h1>GPS Data Generator</h1>
+
+<div class="slidecontainer">
+    <label><b>Anzahl </b></label>
+    <input type="range" min="1" max="100" value="50" class="slider" id="anzahl">
+    <p>Value: <span id="anzahl-value"></span></p>
+</div>
+
+
+<FORM NAME="myform" ACTION="" METHOD="GET"><BR>
+    <label>Initialer Längengrad:
+        <INPUT TYPE="text" NAME="lng" VALUE="">
+    </label>
+    <P>
+        <label>Initialer Breitengrad:
+            <INPUT TYPE="text" NAME="lat" VALUE="">
+        </label>
+    <P>
+        <INPUT TYPE="button" NAME="button" Value="Click" onClick="testResults(this.form)">
+</FORM>
+
+<p id="result"></p>
+<script src="gpsGenerator.js"></script>
+</body>
+</html>
