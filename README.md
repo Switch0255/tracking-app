@@ -2,9 +2,9 @@
 
 ## GPS Vehicle Tracking
 
-**Gruppe 10: ** Marc Böger, Marlon Drolsbach, Bastian Röth, Sujaya Shrestha
+**Gruppe 10:** Marc Böger, Marlon Drolsbach, Bastian Röth, Sujaya Shrestha
 
-**Dozent: ** Prof. Dr.-Ing. Seyed Eghbal Ghobadi
+**Dozent:** Prof. Dr.-Ing. Seyed Eghbal Ghobadi
 
 
 test
@@ -14,7 +14,7 @@ Geräte anhand ihrer GPS-Daten auf einer Karte lokalisieren.
 
 
 
-#### Features
+### Features
 
 
 
