@@ -18,4 +18,5 @@ Geräte anhand ihrer GPS-Daten auf einer Karte lokalisieren.
 
 
 
-faf
+### Getting Started
+`npm install`
