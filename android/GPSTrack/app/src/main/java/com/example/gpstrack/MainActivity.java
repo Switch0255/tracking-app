@@ -21,8 +21,13 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.OnSuccessListener;
 
+
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.TreeMap;
 
 public class MainActivity extends AppCompatActivity {
@@ -51,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isConnected = false;
 
 
+
     Thread thread = new Thread(new Runnable() {
         @Override
         public void run() {
@@ -58,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
 
             while (!Thread.interrupted())
                 try {
-                    Thread.sleep(1000);
+                    Thread.sleep(5000);
                     runOnUiThread(new Runnable() // start actions in UI thread
                     {
                         @Override
@@ -68,9 +74,12 @@ public class MainActivity extends AppCompatActivity {
                             if (!isConnected) {
                                 locationMap.put(date, locationThis);
                             }
-                            if (isConnected && !locationMap.isEmpty()) {
+                            if (!isConnected && !locationMap.isEmpty()) {
                                 // ############# TO DO #################
                                 // Send the Data to the server and empty the Map
+
+                                FirebaseConnectivity.writeData(new ArrayList<Location>(locationMap.values()),
+                                        "rY1UNukx3sXl6rDYVz9V"); //Beispiel-User
                             }
                         }
                     });
@@ -79,7 +88,6 @@ public class MainActivity extends AppCompatActivity {
                 }
         }
     });
-
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     @Override
