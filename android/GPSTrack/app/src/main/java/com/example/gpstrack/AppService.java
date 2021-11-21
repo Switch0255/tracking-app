@@ -28,14 +28,23 @@ public class AppService extends Service{
     private FusedLocationProviderClient fusedLocationProviderClient;
     private LocationCallback locationCallback;
 
+    private NotificationCompat.Builder notificationBuilder;
+
+
     /*
      * Will be called when the Service is created. It will be created only once in it's life time
      */
     @Override
     public void onCreate() {
         super.onCreate();
-        createNotification(MainActivity.NOTIFICATION_CHANNEL_ID);
+//        createNotification(MainActivity.NOTIFICATION_CHANNEL_ID);
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
+        notificationBuilder = new NotificationCompat.Builder(getApplicationContext(), MainActivity.NOTIFICATION_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_android_notification)
+                .setContentText("Service is Running")
+                .setContentTitle("ServiceApp is Running");
+
+
         locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(@NonNull LocationResult locationResult) {
@@ -43,13 +52,14 @@ public class AppService extends Service{
                 if(locationResult == null) return;
                 Location location = locationResult.getLastLocation();
                 System.out.println(TAG + " : New Location Found");
-                showNotifications("Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
+
+                //showNotifications("Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
+                updateNotification("Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
                 /*
                 #################### TO DO #############################
                 Here : Upload GPS Data to the database
                 ########################################################
                 */
-
 
 
 
@@ -61,12 +71,6 @@ public class AppService extends Service{
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         System.out.println(TAG + " : onStartCommand : Called");
-
-        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(getApplicationContext(), MainActivity.NOTIFICATION_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_android_notification)
-                .setContentText("Service is Running");
-
-
         startForeground(1012,notificationBuilder.build());
         getLocationUpdates();
         return START_STICKY;
@@ -139,5 +143,9 @@ public class AppService extends Service{
         return manager;
     }
 
-}
+    private void updateNotification(String contentText){
+        notificationBuilder.setContentText(contentText);
+        getNotificationManager().notify(1012, notificationBuilder.build());
+    }
 
+}

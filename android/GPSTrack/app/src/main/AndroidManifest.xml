@@ -28,6 +28,7 @@
             android:value="AIzaSyC3oUlzupylmCU_bkmNof9Ntb3hcRwJXnE"
             />
         <service android:name=".AppService"/>
+        <receiver android:name=".AppMapFragment$GeofenceBroadcastReceiver"/>
     </application>
 
 </manifest>
