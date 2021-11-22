@@ -4,22 +4,20 @@ import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
-import android.os.Build;
 import android.os.Bundle;
-import android.text.method.ScrollingMovementMethod;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailabilityLight;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
@@ -27,9 +25,6 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.OnSuccessListener;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.TreeMap;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -56,34 +51,52 @@ public class MainActivity extends AppCompatActivity {
     public static String INTENT_NAME = "EXTRA_INTENT";
 
     public static final String NOTIFICATION_CHANNEL_ID = "Service Channel";
+    public static final String NOTIFICATION_CHANNEL_ID_2 = "Geofence Channel";
+
     private static final String NOTIFICATION_CHANNEL_NAME = "Service Channel";
+    private static final String NOTIFICATION_CHANNEL_NAME_2 = "Geofence Channel";
+
     private String[] app_permissions = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        if(!checkGooglePlayService()){
+            Toast.makeText(this,"Google Play is not Installed", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         System.out.println(TAG + " : OnCreate : Called");
         this.tv_connectionStatus = findViewById(R.id.tv_connectionStatus);
         this.tv_longitude = findViewById(R.id.tv_Longitude);
         this.tv_latitide = findViewById(R.id.tv_Latitude);
         this.btn_start = findViewById(R.id.button_start);
         this.btn_stop = findViewById(R.id.button_stop);
-        while (ActivityCompat.checkSelfPermission(this, app_permissions[0]) != PackageManager.PERMISSION_GRANTED ) {
-            requestPermissions(new String[]{app_permissions[0]}, PERMISSION_FINE_LOCATION_CODE );
+
+
+        try{
+            if (ActivityCompat.checkSelfPermission(this, app_permissions[0]) != PackageManager.PERMISSION_GRANTED ) {
+                requestPermissions(new String[]{app_permissions[0]}, PERMISSION_FINE_LOCATION_CODE );
+            }
+            if (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED ) {
+                requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
+            }
+            if (ActivityCompat.checkSelfPermission(this, app_permissions[1]) != PackageManager.PERMISSION_GRANTED){
+                requestPermissions(new String[]{app_permissions[1]}, PERMISSION_COARSE_LOCATION_CODE);
+            }
         }
-        while (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED ) {
-            requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
+        catch (Exception e){
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
         }
-        while (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED){
-            requestPermissions(new String[]{app_permissions[1]}, PERMISSION_COARSE_LOCATION_CODE);
-        }
+
         initLocationRequest();
         initLocationCallback();
         initFusedLocationProviderClient();
         initMapFragment();
         //thread.start();
-        createNotificationChannel();
+        createNotificationChannel(NOTIFICATION_CHANNEL_ID, NOTIFICATION_CHANNEL_NAME, NotificationManager.IMPORTANCE_LOW);
+        createNotificationChannel(NOTIFICATION_CHANNEL_ID_2, NOTIFICATION_CHANNEL_NAME_2, NotificationManager.IMPORTANCE_LOW);
         btn_start.setOnClickListener(this::startService);
         btn_stop.setOnClickListener(this :: stopService);
     }
@@ -167,15 +180,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initMapFragment(){
-        AppMapFragment fragment = new AppMapFragment();
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.frame_layout, fragment)
-                .commit();
+
+            AppMapFragment fragment = new AppMapFragment();
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.frame_layout, fragment)
+                    .commit();
+
     }
 
-    private void createNotificationChannel(){
-        NotificationChannel serviceChannel = new NotificationChannel(NOTIFICATION_CHANNEL_ID, NOTIFICATION_CHANNEL_NAME, NotificationManager.IMPORTANCE_DEFAULT);
+    private void createNotificationChannel(String channe_id, String channel_name, int importance){
+        NotificationChannel serviceChannel = new NotificationChannel(channe_id, channel_name, importance);
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.createNotificationChannel(serviceChannel);
 
@@ -206,8 +221,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void updateNotification(){
-
+    private boolean checkGooglePlayService(){
+        return ConnectionResult.SUCCESS == GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(this);
     }
 
 }
