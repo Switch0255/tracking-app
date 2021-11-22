@@ -165,6 +165,13 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
                             .setContentTitle("In the Service Zone")
                             .setContentIntent(pendingIntent);
                     NotificationManagerCompat.from(context).notify(new Random().nextInt(), enter_notification.build());
+
+                    /*
+                     * ################ TO DO ######################
+                     * Take the time and send to the server as ENTER in the zone
+                     */
+
+
                     break;
 
                 case Geofence.GEOFENCE_TRANSITION_EXIT:
@@ -176,6 +183,12 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
                             .setContentIntent(pendingIntent);
                     NotificationManagerCompat.from(context).notify(new Random().nextInt(), exit_notification.build());
                     break;
+
+                /*
+                 * ################ TO DO ######################
+                 * Take the time and send to the server as EXIT from the zone
+                 */
+
             }
 
         }
