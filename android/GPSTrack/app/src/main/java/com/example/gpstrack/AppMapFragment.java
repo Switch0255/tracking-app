@@ -50,7 +50,8 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
     private GeofencingClient geofencingClient;
 
     private static final String geofenceID = "BERLINER_PLATZ_ID";
-
+    private static final String GEOFENCE_ID = "GEFENCE_FIXED_ID";
+    private static final LatLng GEOFENCE_LATLNG = new LatLng(50.5870, 8.6829);
     private PendingIntent pendingIntent;
 
 
@@ -69,11 +70,11 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
     public void onMapReady(@NonNull GoogleMap googleMap) {
         mMap = googleMap;
 
-        LatLng berlinerPlatz = new LatLng(50.5837, 8.6792);
-        mMap.addMarker(new MarkerOptions().position(berlinerPlatz).title("Berliner Platz"));
-        mMap.moveCamera(CameraUpdateFactory.newLatLng(berlinerPlatz));
-        addCircle(berlinerPlatz, GEOFENCE_RADIUS);
-        addGeofence(berlinerPlatz, GEOFENCE_RADIUS);
+        //LatLng berlinerPlatz = new LatLng(50.5837, 8.6792);
+        mMap.addMarker(new MarkerOptions().position(GEOFENCE_LATLNG).title("THM"));
+        mMap.moveCamera(CameraUpdateFactory.newLatLng(GEOFENCE_LATLNG));
+        addCircle(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
+        addGeofence(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
         enableUserLocation();
     }
 
@@ -101,7 +102,7 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
 
     private void addGeofence(LatLng latLng, float radius) {
         try{
-            Geofence geofence = getGeofence(geofenceID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
+            Geofence geofence = getGeofence(GEOFENCE_ID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
             GeofencingRequest geofencingRequest = getGeofencingRequest(geofence);
             PendingIntent pendingIntent = getPendingIntent();
             if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -186,15 +187,22 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
             }else{
                 pendingIntent = PendingIntent.getBroadcast(context, 524, intent, PendingIntent.FLAG_UPDATE_CURRENT);
             }
-
+            System.out.println("Broadcast Received + Transition Type : " + transitionType);
+            System.out.println("Has Error : " + (geofencingEvent.hasError()));
             switch(transitionType){
                 case Geofence.GEOFENCE_TRANSITION_ENTER:
+
+
                     NotificationCompat.Builder enter_notification = new NotificationCompat.Builder(context, MainActivity.NOTIFICATION_CHANNEL_ID_2)
                             .setSmallIcon(R.drawable.ic_android_notification)
                             .setContentText("You have entered the Service Zone")
                             .setContentTitle("In the Service Zone")
                             .setContentIntent(pendingIntent);
                     NotificationManagerCompat.from(context).notify(new Random().nextInt(), enter_notification.build());
+                    System.out.println("Notification Created");
+
+
+                    Toast.makeText(context, "ENTER", Toast.LENGTH_SHORT).show();
                     break;
 
                 case Geofence.GEOFENCE_TRANSITION_EXIT:
@@ -205,6 +213,10 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
                             .setContentTitle("Out of Service Zone")
                             .setContentIntent(pendingIntent);
                     NotificationManagerCompat.from(context).notify(new Random().nextInt(), exit_notification.build());
+
+
+                    Toast.makeText(context, "EXIT", Toast.LENGTH_SHORT).show();
+
                     break;
             }
 
