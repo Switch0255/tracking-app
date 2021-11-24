@@ -7,10 +7,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
@@ -31,6 +33,7 @@ import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.CircleOptions;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 
 import java.util.List;
@@ -97,27 +100,43 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
     }
 
     private void addGeofence(LatLng latLng, float radius) {
-        Geofence geofence = getGeofence(geofenceID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
-        GeofencingRequest geofencingRequest = getGeofencingRequest(geofence);
-        PendingIntent pendingIntent = getPendingIntent();
-        if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            // TODO: Consider calling
-            //    ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            //                                          int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
-            return;
-        }
-        geofencingClient
-                .addGeofences(geofencingRequest, pendingIntent)
-                .addOnSuccessListener(new OnSuccessListener<Void>() {
-                    @Override
-                    public void onSuccess(Void unused) {
+        try{
+            Geofence geofence = getGeofence(geofenceID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
+            GeofencingRequest geofencingRequest = getGeofencingRequest(geofence);
+            PendingIntent pendingIntent = getPendingIntent();
+            if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                // TODO: Consider calling
+                //    ActivityCompat#requestPermissions
+                // here to request the missing permissions, and then overriding
+                //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                //                                          int[] grantResults)
+                // to handle the case where the user grants the permission. See the documentation
+                // for ActivityCompat#requestPermissions for more details.
+                return;
+            }
 
-                    }
-                });
+            geofencingClient
+                    .addGeofences(geofencingRequest, pendingIntent)
+                    .addOnSuccessListener(new OnSuccessListener<Void>() {
+                        @Override
+                        public void onSuccess(Void unused) {
+                            System.out.println("Geofence Added");
+                        }
+                    })
+                    .addOnFailureListener(new OnFailureListener() {
+                        @Override
+                        public void onFailure(@NonNull Exception e) {
+
+                        }
+                    });
+
+        }
+        catch (Exception e){
+            Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+            System.out.println("Exception Geofence : " + e.getMessage());
+        }
+
+
     }
 
     public GeofencingRequest getGeofencingRequest(Geofence geofence){
@@ -140,7 +159,12 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
     public PendingIntent getPendingIntent(){
         if(pendingIntent != null) return pendingIntent;
         Intent intent = new Intent(getContext(), GeofenceBroadcastReceiver.class);
-        pendingIntent = PendingIntent.getBroadcast(getContext(), 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S){
+            pendingIntent = PendingIntent.getBroadcast(getContext(), 524, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+
+        }else{
+            pendingIntent = PendingIntent.getBroadcast(getContext(), 524, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        }
         return pendingIntent;
     }
     public static class GeofenceBroadcastReceiver extends BroadcastReceiver {
@@ -153,25 +177,24 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
             List<Geofence> geofenceList = geofencingEvent.getTriggeringGeofences();
 
             int transitionType = geofencingEvent.getGeofenceTransition();
+
+            PendingIntent pendingIntent = null;
             Intent intent1 = new Intent(context, MainActivity.class);
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, intent1, PendingIntent.FLAG_UPDATE_CURRENT);
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S){
+                pendingIntent = PendingIntent.getBroadcast(context, 524, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+            }else{
+                pendingIntent = PendingIntent.getBroadcast(context, 524, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+            }
 
             switch(transitionType){
                 case Geofence.GEOFENCE_TRANSITION_ENTER:
-
-                    NotificationCompat.Builder enter_notification = new NotificationCompat.Builder(context, MainActivity.NOTIFICATION_CHANNEL_ID)
+                    NotificationCompat.Builder enter_notification = new NotificationCompat.Builder(context, MainActivity.NOTIFICATION_CHANNEL_ID_2)
                             .setSmallIcon(R.drawable.ic_android_notification)
                             .setContentText("You have entered the Service Zone")
                             .setContentTitle("In the Service Zone")
                             .setContentIntent(pendingIntent);
                     NotificationManagerCompat.from(context).notify(new Random().nextInt(), enter_notification.build());
-
-                    /*
-                     * ################ TO DO ######################
-                     * Take the time and send to the server as ENTER in the zone
-                     */
-
-
                     break;
 
                 case Geofence.GEOFENCE_TRANSITION_EXIT:
@@ -183,15 +206,8 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
                             .setContentIntent(pendingIntent);
                     NotificationManagerCompat.from(context).notify(new Random().nextInt(), exit_notification.build());
                     break;
-
-                /*
-                 * ################ TO DO ######################
-                 * Take the time and send to the server as EXIT from the zone
-                 */
-
             }
 
         }
     }
-
 }

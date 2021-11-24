@@ -27,7 +27,7 @@ public class AppService extends Service{
 
     private FusedLocationProviderClient fusedLocationProviderClient;
     private LocationCallback locationCallback;
-
+    private final String  APP_NAME = "GPS_Track App";
     private NotificationCompat.Builder notificationBuilder;
 
 
@@ -42,7 +42,7 @@ public class AppService extends Service{
         notificationBuilder = new NotificationCompat.Builder(getApplicationContext(), MainActivity.NOTIFICATION_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_android_notification)
                 .setContentText("Service is Running")
-                .setContentTitle("ServiceApp is Running");
+                .setContentTitle( APP_NAME + " is Running");
 
 
         locationCallback = new LocationCallback() {

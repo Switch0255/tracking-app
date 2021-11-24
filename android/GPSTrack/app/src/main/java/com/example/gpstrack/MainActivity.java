@@ -75,20 +75,16 @@ public class MainActivity extends AppCompatActivity {
         this.btn_stop = findViewById(R.id.button_stop);
 
 
-        try{
-            if (ActivityCompat.checkSelfPermission(this, app_permissions[0]) != PackageManager.PERMISSION_GRANTED ) {
-                requestPermissions(new String[]{app_permissions[0]}, PERMISSION_FINE_LOCATION_CODE );
-            }
-            if (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED ) {
-                requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
-            }
-            if (ActivityCompat.checkSelfPermission(this, app_permissions[1]) != PackageManager.PERMISSION_GRANTED){
-                requestPermissions(new String[]{app_permissions[1]}, PERMISSION_COARSE_LOCATION_CODE);
-            }
+        while (ActivityCompat.checkSelfPermission(this, app_permissions[0]) != PackageManager.PERMISSION_GRANTED ) {
+            requestPermissions(new String[]{app_permissions[0]}, PERMISSION_FINE_LOCATION_CODE );
         }
-        catch (Exception e){
-            Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+        while (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED ) {
+            requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
         }
+        while (ActivityCompat.checkSelfPermission(this, app_permissions[1]) != PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{app_permissions[1]}, PERMISSION_COARSE_LOCATION_CODE);
+        }
+
 
         initLocationRequest();
         initLocationCallback();
