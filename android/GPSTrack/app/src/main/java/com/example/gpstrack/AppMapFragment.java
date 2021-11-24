@@ -72,10 +72,14 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
 
         //LatLng berlinerPlatz = new LatLng(50.5837, 8.6792);
         mMap.addMarker(new MarkerOptions().position(GEOFENCE_LATLNG).title("THM"));
-        mMap.moveCamera(CameraUpdateFactory.newLatLng(GEOFENCE_LATLNG));
+        //mMap.moveCamera(CameraUpdateFactory.newLatLng(GEOFENCE_LATLNG));
         addCircle(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
-        addGeofence(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
+        //addGeofence(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
         enableUserLocation();
+    }
+
+    public GeofencingClient getGeofencingClient(){
+        return geofencingClient;
     }
 
     private void enableUserLocation() {
@@ -100,7 +104,7 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
         mMap.addCircle(circleOptions);
     }
 
-    private void addGeofence(LatLng latLng, float radius) {
+    public void addGeofence(LatLng latLng, float radius) {
         try{
             Geofence geofence = getGeofence(GEOFENCE_ID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
             GeofencingRequest geofencingRequest = getGeofencingRequest(geofence);
@@ -182,10 +186,10 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
             PendingIntent pendingIntent = null;
             Intent intent1 = new Intent(context, MainActivity.class);
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S){
-                pendingIntent = PendingIntent.getBroadcast(context, 524, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                pendingIntent = PendingIntent.getBroadcast(context, 524, intent1, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
             }else{
-                pendingIntent = PendingIntent.getBroadcast(context, 524, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+                pendingIntent = PendingIntent.getBroadcast(context, 524, intent1, PendingIntent.FLAG_UPDATE_CURRENT);
             }
             System.out.println("Broadcast Received + Transition Type : " + transitionType);
             System.out.println("Has Error : " + (geofencingEvent.hasError()));

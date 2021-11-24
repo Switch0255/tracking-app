@@ -23,6 +23,7 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.tasks.OnSuccessListener;
 
 
@@ -55,8 +56,13 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String NOTIFICATION_CHANNEL_NAME = "Service Channel";
     private static final String NOTIFICATION_CHANNEL_NAME_2 = "Geofence Channel";
+    private static final String GEOFENCE_ID = "GEFENCE_FIXED_ID";
+    private static final LatLng GEOFENCE_LATLNG = new LatLng(50.5870, 8.6829);
+    private static final float GEOFENCE_RADIUS = 100;
 
+    private AppMapFragment fragment;
     private String[] app_permissions = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION};
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,16 +81,20 @@ public class MainActivity extends AppCompatActivity {
         this.btn_stop = findViewById(R.id.button_stop);
 
 
-        while (ActivityCompat.checkSelfPermission(this, app_permissions[0]) != PackageManager.PERMISSION_GRANTED ) {
-            requestPermissions(new String[]{app_permissions[0]}, PERMISSION_FINE_LOCATION_CODE );
+        try{
+            if (ActivityCompat.checkSelfPermission(this, app_permissions[0]) != PackageManager.PERMISSION_GRANTED ) {
+                requestPermissions(new String[]{app_permissions[0]}, PERMISSION_FINE_LOCATION_CODE );
+            }
+            if (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED ) {
+                requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
+            }
+            if (ActivityCompat.checkSelfPermission(this, app_permissions[1]) != PackageManager.PERMISSION_GRANTED){
+                requestPermissions(new String[]{app_permissions[1]}, PERMISSION_COARSE_LOCATION_CODE);
+            }
         }
-        while (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED ) {
-            requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
+        catch (Exception e){
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
         }
-        while (ActivityCompat.checkSelfPermission(this, app_permissions[1]) != PackageManager.PERMISSION_GRANTED){
-            requestPermissions(new String[]{app_permissions[1]}, PERMISSION_COARSE_LOCATION_CODE);
-        }
-
 
         initLocationRequest();
         initLocationCallback();
@@ -176,12 +186,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initMapFragment(){
-
-            AppMapFragment fragment = new AppMapFragment();
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.frame_layout, fragment)
-                    .commit();
+        fragment = new AppMapFragment();
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.frame_layout, fragment)
+                .commit();
 
     }
 
@@ -196,12 +205,19 @@ public class MainActivity extends AppCompatActivity {
     public void startService(View v){
         Intent serviceIntent = new Intent(this, AppService.class);
         startForegroundService(serviceIntent);
+        fragment.addGeofence(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
         System.out.println(TAG + ": startService : Called");
     }
 
     public  void stopService(View v){
         Intent serviceIntent = new Intent(this, AppService.class);
         stopService(serviceIntent);
+        fragment.getGeofencingClient().removeGeofences(fragment.getPendingIntent()).addOnSuccessListener(this, new OnSuccessListener<Void>() {
+            @Override
+            public void onSuccess(Void unused) {
+                Toast.makeText(getApplicationContext(), "Stopped", Toast.LENGTH_SHORT).show();
+            }
+        });
         System.out.println(TAG + ": stopService : Called");
     }
 
