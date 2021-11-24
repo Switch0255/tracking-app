@@ -36,7 +36,7 @@ public class AppService extends Service{
     // Notification ID for ForegroundService
     private final int FOREGROUND_SERVICE_ID = 1012;
 
-    private List<Location> locationList = new ArrayList<>();
+    private List<LightLocation> locationList = new ArrayList<>();
 
     /*
      * Will be called when the Service is created. It will be created only once in it's life time
@@ -60,8 +60,9 @@ public class AppService extends Service{
                 Location location = locationResult.getLastLocation();
                 updateNotification(FOREGROUND_SERVICE_ID,"Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
 
-                locationList.add(location);
+                locationList.add(new LightLocation(location));
                 FirebaseConnectivity.writeData(locationList, "rY1UNukx3sXl6rDYVz9V");
+
 
             }
         };
@@ -82,9 +83,9 @@ public class AppService extends Service{
     private void getLocationUpdates(){
         LocationRequest locationRequest = LocationRequest.create();
         locationRequest
-                .setInterval(1000)
+                .setInterval(10000)
                 .setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY)
-                .setFastestInterval(1000);
+                .setFastestInterval(10000);
         // Use try catch block because fusedLocationProvider needs Permission to ACCESS_FINE_LOCATION to get current location
         try{
             fusedLocationProviderClient.requestLocationUpdates(locationRequest, locationCallback, Looper.myLooper());
