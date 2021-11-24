@@ -95,6 +95,9 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
         }
     }
 
+    /*
+     * Add circle to the map with the given radius in cordinates latlng
+     */
     private void addCircle(LatLng latlng, float radius) {
         CircleOptions circleOptions = new CircleOptions();
         circleOptions.center(latlng);
@@ -104,45 +107,22 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
         mMap.addCircle(circleOptions);
     }
 
+    /*
+     * Add a Geofence
+     */
     public void addGeofence(LatLng latLng, float radius) {
-        try{
-            Geofence geofence = getGeofence(GEOFENCE_ID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
-            GeofencingRequest geofencingRequest = getGeofencingRequest(geofence);
-            PendingIntent pendingIntent = getPendingIntent();
-            if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                // TODO: Consider calling
-                //    ActivityCompat#requestPermissions
-                // here to request the missing permissions, and then overriding
-                //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                //                                          int[] grantResults)
-                // to handle the case where the user grants the permission. See the documentation
-                // for ActivityCompat#requestPermissions for more details.
-                return;
-            }
-
-            geofencingClient
-                    .addGeofences(geofencingRequest, pendingIntent)
-                    .addOnSuccessListener(new OnSuccessListener<Void>() {
-                        @Override
-                        public void onSuccess(Void unused) {
-                            System.out.println("Geofence Added");
-                        }
-                    })
-                    .addOnFailureListener(new OnFailureListener() {
-                        @Override
-                        public void onFailure(@NonNull Exception e) {
-
-                        }
-                    });
-
+        Geofence geofence = getGeofence(GEOFENCE_ID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
+        GeofencingRequest geofencingRequest = getGeofencingRequest(geofence);
+        PendingIntent pendingIntent = getPendingIntent();
+        try {
+            geofencingClient.addGeofences(geofencingRequest, pendingIntent);
         }
-        catch (Exception e){
-            Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_LONG).show();
-            System.out.println("Exception Geofence : " + e.getMessage());
+        catch (SecurityException e){
+            // Ask for Permissions
         }
-
-
     }
+
+
 
     public GeofencingRequest getGeofencingRequest(Geofence geofence){
         return new GeofencingRequest.Builder()
@@ -152,7 +132,6 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
     }
 
     public Geofence getGeofence(String ID, LatLng latlng, float radius, int transitiontype ){
-
         return new Geofence.Builder()
                 .setCircularRegion(latlng.latitude, latlng.longitude,radius )
                 .setRequestId(ID)
@@ -172,17 +151,18 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
         }
         return pendingIntent;
     }
+
+    /*
+     * BroadcastReceiver Class to listen to BroadCast send from Geofences
+     */
     public static class GeofenceBroadcastReceiver extends BroadcastReceiver {
 
         @Override
         public void onReceive(Context context, Intent intent) {
-
             GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
-
-            List<Geofence> geofenceList = geofencingEvent.getTriggeringGeofences();
-
+            // For use when multiple geofences are added
+            //List<Geofence> geofenceList = geofencingEvent.getTriggeringGeofences();
             int transitionType = geofencingEvent.getGeofenceTransition();
-
             PendingIntent pendingIntent = null;
             Intent intent1 = new Intent(context, MainActivity.class);
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S){
@@ -191,39 +171,25 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
             }else{
                 pendingIntent = PendingIntent.getBroadcast(context, 524, intent1, PendingIntent.FLAG_UPDATE_CURRENT);
             }
-            System.out.println("Broadcast Received + Transition Type : " + transitionType);
-            System.out.println("Has Error : " + (geofencingEvent.hasError()));
             switch(transitionType){
                 case Geofence.GEOFENCE_TRANSITION_ENTER:
-
-
                     NotificationCompat.Builder enter_notification = new NotificationCompat.Builder(context, MainActivity.NOTIFICATION_CHANNEL_ID_2)
                             .setSmallIcon(R.drawable.ic_android_notification)
                             .setContentText("You have entered the Service Zone")
                             .setContentTitle("In the Service Zone")
                             .setContentIntent(pendingIntent);
                     NotificationManagerCompat.from(context).notify(new Random().nextInt(), enter_notification.build());
-                    System.out.println("Notification Created");
-
-
-                    Toast.makeText(context, "ENTER", Toast.LENGTH_SHORT).show();
                     break;
 
                 case Geofence.GEOFENCE_TRANSITION_EXIT:
-
                     NotificationCompat.Builder exit_notification = new NotificationCompat.Builder(context, MainActivity.NOTIFICATION_CHANNEL_ID)
                             .setSmallIcon(R.drawable.ic_android_notification)
                             .setContentText("You have exited the Service Zone, Please return ASAP")
                             .setContentTitle("Out of Service Zone")
                             .setContentIntent(pendingIntent);
                     NotificationManagerCompat.from(context).notify(new Random().nextInt(), exit_notification.build());
-
-
-                    Toast.makeText(context, "EXIT", Toast.LENGTH_SHORT).show();
-
                     break;
             }
-
         }
     }
 }

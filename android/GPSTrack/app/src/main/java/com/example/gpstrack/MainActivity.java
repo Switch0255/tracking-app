@@ -63,48 +63,42 @@ public class MainActivity extends AppCompatActivity {
     private AppMapFragment fragment;
     private String[] app_permissions = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION};
 
-
+    /*
+     * Create the App
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        // Check if Google Play Services are available . Return if not
         if(!checkGooglePlayService()){
             Toast.makeText(this,"Google Play is not Installed", Toast.LENGTH_SHORT).show();
             return;
         }
-
-        System.out.println(TAG + " : OnCreate : Called");
+        // Initialize the Fields from Layout
         this.tv_connectionStatus = findViewById(R.id.tv_connectionStatus);
         this.tv_longitude = findViewById(R.id.tv_Longitude);
         this.tv_latitide = findViewById(R.id.tv_Latitude);
         this.btn_start = findViewById(R.id.button_start);
         this.btn_stop = findViewById(R.id.button_stop);
 
-
-        try{
-            if (ActivityCompat.checkSelfPermission(this, app_permissions[0]) != PackageManager.PERMISSION_GRANTED ) {
-                requestPermissions(new String[]{app_permissions[0]}, PERMISSION_FINE_LOCATION_CODE );
-            }
-            if (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED ) {
-                requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
-            }
-            if (ActivityCompat.checkSelfPermission(this, app_permissions[1]) != PackageManager.PERMISSION_GRANTED){
-                requestPermissions(new String[]{app_permissions[1]}, PERMISSION_COARSE_LOCATION_CODE);
-            }
-        }
-        catch (Exception e){
-            Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
-        }
-
+        // Check for permissions
+        checkPermissions();
+        // Initialize LocationRequest Object
         initLocationRequest();
+        // Initialize LocationCallback Object
         initLocationCallback();
+        // Initialize FusedLocationProviderClient Oject
         initFusedLocationProviderClient();
+        // Initialize the MapFragement
         initMapFragment();
-        //thread.start();
+        // Create a NotificationChannel used by the Service
         createNotificationChannel(NOTIFICATION_CHANNEL_ID, NOTIFICATION_CHANNEL_NAME, NotificationManager.IMPORTANCE_LOW);
+        // Create a NotificationChannel used by Geofence
         createNotificationChannel(NOTIFICATION_CHANNEL_ID_2, NOTIFICATION_CHANNEL_NAME_2, NotificationManager.IMPORTANCE_LOW);
-        btn_start.setOnClickListener(this::startService);
-        btn_stop.setOnClickListener(this :: stopService);
+        // Set a Listioner for button
+        btn_start.setOnClickListener(this::startService);       // call startServicer(View v) method when clicked
+        btn_stop.setOnClickListener(this :: stopService);       // call stopService(View v) method when clicked
     }
 
     @Override
@@ -123,33 +117,26 @@ public class MainActivity extends AppCompatActivity {
                         });
                     }
                 } else {
-                    Toast.makeText(this, "Permission Denied", Toast.LENGTH_SHORT);
+                    Toast.makeText(this, "Permission Denied, Closing App", Toast.LENGTH_SHORT);
                     finish();
                 }
                 break;
+            case PERMISSION_BACKGROUND_LOCATION:
+                if(grantResults[0] == PackageManager.PERMISSION_DENIED){
+                    Toast.makeText(this, "This Permissions are needed by the App to function", Toast.LENGTH_LONG).show();
+                    requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
+                    if(grantResults[0] != PackageManager.PERMISSION_DENIED){
+                        Toast.makeText(this, "Permission Denied, Closing App", Toast.LENGTH_SHORT);
+                        finish();
+                    }
+                }
         }
     }
 
-    Thread thread = new Thread(new Runnable() {
-        @Override
-        public void run() {
-            while (!Thread.interrupted())
-                try {
-                    Thread.sleep(1000);
-                    runOnUiThread(new Runnable() // start actions in UI thread
-                    {
-                        @Override
-                        public void run() {
-                            //
-                            updateUI(mlocation);
-                        }
-                    });
-                } catch (InterruptedException e) {
-                    Toast.makeText(getApplicationContext(), "Error Occured", Toast.LENGTH_SHORT);
-                }
-        }
-    });
-
+    /*
+     * Initialize the FusedLocationProviderClient Object
+     * It will provide the new Location every second
+     */
     private void initFusedLocationProviderClient(){
         this.fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
         if(ActivityCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED){
@@ -165,6 +152,9 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /*
+     * Initialize LocationCallback Object the update the UI every time a new location is found
+     */
     private void initLocationCallback(){
         this.locationCallback = new LocationCallback() {
             @Override
@@ -177,23 +167,30 @@ public class MainActivity extends AppCompatActivity {
         };
     }
 
+    /*
+     * Initialize the LocationRequestion Object
+     */
     private void initLocationRequest(){
         this.locationRequest = LocationRequest.create();
         this.locationRequest.setInterval(DEFAULT_INTERVAL);
         this.locationRequest.setFastestInterval(DEFAULT_FAST_INTERVAL);
         this.locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-
     }
 
+    /*
+     * Initialize the Map Fragment in the app
+     */
     private void initMapFragment(){
         fragment = new AppMapFragment();
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.frame_layout, fragment)
                 .commit();
-
     }
 
+    /*
+     * Create a notification channel that can be used by the app
+     */
     private void createNotificationChannel(String channe_id, String channel_name, int importance){
         NotificationChannel serviceChannel = new NotificationChannel(channe_id, channel_name, importance);
         NotificationManager manager = getSystemService(NotificationManager.class);
@@ -201,14 +198,20 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
-
+    /*
+     * Start the Service and start sending location data to the Server
+     * Add the Geofence in the Hardcoded LatLng
+     */
     public void startService(View v){
         Intent serviceIntent = new Intent(this, AppService.class);
         startForegroundService(serviceIntent);
         fragment.addGeofence(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
-        System.out.println(TAG + ": startService : Called");
     }
 
+    /*
+     * Stop the Service, and thus update of location to the server.
+     * Remove the Geofencing
+     */
     public  void stopService(View v){
         Intent serviceIntent = new Intent(this, AppService.class);
         stopService(serviceIntent);
@@ -218,9 +221,11 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(getApplicationContext(), "Stopped", Toast.LENGTH_SHORT).show();
             }
         });
-        System.out.println(TAG + ": stopService : Called");
     }
 
+    /*
+     * Update the UI to show the current Location
+     */
     private void updateUI(Location location){
         if(location != null){
             this.tv_latitide.setText(String.valueOf(location.getLatitude()));
@@ -233,8 +238,26 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /*
+     * Check for Google play Services needed by the app to function
+     */
     private boolean checkGooglePlayService(){
         return ConnectionResult.SUCCESS == GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(this);
+    }
+
+    /*
+     * Ask for permissions needed by the app if not already given
+     */
+    private void checkPermissions(){
+        if (ActivityCompat.checkSelfPermission(this, app_permissions[0]) != PackageManager.PERMISSION_GRANTED ) {
+            requestPermissions(new String[]{app_permissions[0]}, PERMISSION_FINE_LOCATION_CODE );
+        }
+        if (ActivityCompat.checkSelfPermission(this, app_permissions[2]) != PackageManager.PERMISSION_GRANTED ) {
+            requestPermissions(new String[]{app_permissions[2]}, PERMISSION_BACKGROUND_LOCATION );
+        }
+        if (ActivityCompat.checkSelfPermission(this, app_permissions[1]) != PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{app_permissions[1]}, PERMISSION_COARSE_LOCATION_CODE);
+        }
     }
 
 }

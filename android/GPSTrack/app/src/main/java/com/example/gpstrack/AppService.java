@@ -27,9 +27,10 @@ public class AppService extends Service{
 
     private FusedLocationProviderClient fusedLocationProviderClient;
     private LocationCallback locationCallback;
-    private final String  APP_NAME = "GPS_Track App";
-    private NotificationCompat.Builder notificationBuilder;
 
+    private NotificationCompat.Builder notificationBuilder;
+    // Notification ID for ForegroundService
+    private final int FOREGROUND_SERVICE_ID = 1012;
 
     /*
      * Will be called when the Service is created. It will be created only once in it's life time
@@ -37,31 +38,26 @@ public class AppService extends Service{
     @Override
     public void onCreate() {
         super.onCreate();
-//        createNotification(MainActivity.NOTIFICATION_CHANNEL_ID);
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
         notificationBuilder = new NotificationCompat.Builder(getApplicationContext(), MainActivity.NOTIFICATION_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_android_notification)
                 .setContentText("Service is Running")
-                .setContentTitle( APP_NAME + " is Running");
+                .setContentTitle("ServiceApp is Running");
 
 
+        // Use Looper.myLooper() so the app runs on the backgound thread.
         locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(@NonNull LocationResult locationResult) {
                 super.onLocationResult(locationResult);
                 if(locationResult == null) return;
                 Location location = locationResult.getLastLocation();
-                System.out.println(TAG + " : New Location Found");
-
-                //showNotifications("Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
-                updateNotification("Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
+                updateNotification(FOREGROUND_SERVICE_ID,"Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
                 /*
                 #################### TO DO #############################
                 Here : Upload GPS Data to the database
                 ########################################################
                 */
-
-
 
             }
         };
@@ -71,30 +67,21 @@ public class AppService extends Service{
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         System.out.println(TAG + " : onStartCommand : Called");
-        startForeground(1012,notificationBuilder.build());
+        startForeground(FOREGROUND_SERVICE_ID,notificationBuilder.build());
         getLocationUpdates();
         return START_STICKY;
     }
 
-    private void createNotification(String notification_id){
-        Intent notificationIntent = new Intent(this, AppService.class);
-        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, 0);
-        Notification.Builder notification = new Notification
-                .Builder(this, notification_id)
-                .setSmallIcon(R.drawable.ic_android_notification)
-                .setContentText("Service is Running")
-                .setContentIntent(pendingIntent);
-
-        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        manager.notify(0, notification.build());
-    }
-
+    /*
+     * Initialize a LocationRequest Object and start the location updates
+     */
     private void getLocationUpdates(){
         LocationRequest locationRequest = LocationRequest.create();
         locationRequest
                 .setInterval(1000)
                 .setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY)
                 .setFastestInterval(1000);
+        // Use try catch block because fusedLocationProvider needs Permission to ACCESS_FINE_LOCATION to get current location
         try{
             fusedLocationProviderClient.requestLocationUpdates(locationRequest, locationCallback, Looper.myLooper());
         }
@@ -109,43 +96,30 @@ public class AppService extends Service{
         return null;
     }
 
+    /*
+     * Called when the service is destroyed
+     */
     @Override
     public void onDestroy() {
         super.onDestroy();
         stopForeground(true);
         fusedLocationProviderClient.removeLocationUpdates(locationCallback);
-        System.out.println(TAG + " : onDestroy : Called");
     }
 
-    public void showNotifications(String locationString){
-        Intent notificationIntent = new Intent(getApplicationContext(), MainActivity.class);
-
-        TaskStackBuilder stackBuilder = TaskStackBuilder.create(getApplicationContext());
-        stackBuilder.addParentStack(MainActivity.class);
-        stackBuilder.addNextIntent(notificationIntent);
-
-        PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 0, notificationIntent, 0);
-
-        Notification.Builder notificationBuilder = null;
-        notificationBuilder = new Notification.Builder(getApplicationContext(), MainActivity.NOTIFICATION_CHANNEL_ID)
-                .setContentTitle("Locations")
-                .setContentText(locationString)
-                .setSmallIcon(R.drawable.ic_android_notification)
-                .setAutoCancel(true)
-                .setContentIntent(pendingIntent);
-
-        getNotificationManager().notify(0, notificationBuilder.build());
-
-    }
-
+    /*
+     * Return the NotificationManger from the SystemService
+     */
     private NotificationManager getNotificationManager(){
         NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         return manager;
     }
 
-    private void updateNotification(String contentText){
+    /*
+     * Update the content of the notification of a given id with given contentText
+     */
+    private void updateNotification(int id, String contentText){
         notificationBuilder.setContentText(contentText);
-        getNotificationManager().notify(1012, notificationBuilder.build());
+        getNotificationManager().notify(id, notificationBuilder.build());
     }
 
 }
