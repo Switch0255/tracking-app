@@ -21,6 +21,10 @@ import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 
+import java.util.ArrayList;
+import java.util.List;
+import com.example.gpstrack.FirebaseConnectivity;
+
 public class AppService extends Service{
 
     protected final String TAG = getClass().getSimpleName();
@@ -31,6 +35,8 @@ public class AppService extends Service{
     private NotificationCompat.Builder notificationBuilder;
     // Notification ID for ForegroundService
     private final int FOREGROUND_SERVICE_ID = 1012;
+
+    private List<Location> locationList = new ArrayList<>();
 
     /*
      * Will be called when the Service is created. It will be created only once in it's life time
@@ -53,11 +59,9 @@ public class AppService extends Service{
                 if(locationResult == null) return;
                 Location location = locationResult.getLastLocation();
                 updateNotification(FOREGROUND_SERVICE_ID,"Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
-                /*
-                #################### TO DO #############################
-                Here : Upload GPS Data to the database
-                ########################################################
-                */
+
+                locationList.add(location);
+                FirebaseConnectivity.writeData(locationList, "rY1UNukx3sXl6rDYVz9V");
 
             }
         };

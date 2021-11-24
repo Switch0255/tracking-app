@@ -28,7 +28,6 @@ public class FirebaseConnectivity {
 
         DocumentReference washingtonRef = db.collection("users").document(user);
 
-// Set the "isCapital" field of the city 'DC'
         washingtonRef
                 .update("coords", data)
                 .addOnSuccessListener(new OnSuccessListener<Void>() {
