@@ -9,7 +9,7 @@ public class LightLocation {
 
     public LightLocation(Location location) {
         this.latitude = location.getLatitude();
-        this.longitude = location.getLatitude();
+        this.longitude = location.getLongitude();
         this.time = location.getTime();
     }
 }
