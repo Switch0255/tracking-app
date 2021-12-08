@@ -32,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
     public static final String TAG = "MainActivity";
 
     // TEXT VIEWS
-    private TextView tv_latitide, tv_longitude, tv_connectionStatus;
+    private TextView tv_latitide, tv_longitude, tv_connectionStatus, tv_id;
     // BUTTONS
     private Button btn_start, btn_stop;
     // PERMISSION CODES
@@ -81,7 +81,8 @@ public class MainActivity extends AppCompatActivity {
         this.tv_latitide = findViewById(R.id.tv_Latitude);
         this.btn_start = findViewById(R.id.button_start);
         this.btn_stop = findViewById(R.id.button_stop);
-
+        this.tv_id = findViewById(R.id.tv_ID);
+        tv_id.setText(getIntent().getStringExtra("ID"));
         // Check for permissions
         checkPermissions();
         // Initialize LocationRequest Object

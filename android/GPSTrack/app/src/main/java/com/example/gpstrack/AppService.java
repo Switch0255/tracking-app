@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.location.Location;
 import android.os.IBinder;
 import android.os.Looper;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -50,7 +51,6 @@ public class AppService extends Service{
                 .setContentText("Service is Running")
                 .setContentTitle("ServiceApp is Running");
 
-
         // Use Looper.myLooper() so the app runs on the backgound thread.
         locationCallback = new LocationCallback() {
             @Override
@@ -61,7 +61,7 @@ public class AppService extends Service{
                 updateNotification(FOREGROUND_SERVICE_ID,"Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
 
                 locationList.add(new LightLocation(location));
-                FirebaseConnectivity.writeData(locationList, "rY1UNukx3sXl6rDYVz9V");
+                //FirebaseConnectivity.writeData(locationList, "rY1UNukx3sXl6rDYVz9V");
 
 
             }

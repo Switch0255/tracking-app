@@ -9,122 +9,133 @@
     <FrameLayout
         android:id="@+id/frame_layout"
         android:name="com.google.android.gms.maps.SupportMapFragment"
-        android:layout_width="405dp"
-        android:layout_height="395dp"
-        android:layout_marginTop="100dp"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="500dp"
+        android:layout_marginTop="20dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/tv_lblLongitude" />
 
     <Button
         android:id="@+id/button_start"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="532dp"
+        android:layout_marginBottom="20dp"
         android:text="Start"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="@id/tv_lblConnection" />
 
     <Button
         android:id="@+id/button_stop"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="532dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginEnd="20dp"
         android:text="Stop"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/button_start" />
+
+    <TextView
+        android:id="@+id/tv_lblID"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="15dp"
+        android:layout_marginTop="15dp"
+        android:text="ID"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tv_lblConnection"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginBottom="460dp"
         android:text="Connection"
-        app:layout_constraintBottom_toBottomOf="@id/frame_layout"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="@id/tv_lblID"
+        app:layout_constraintTop_toBottomOf="@id/tv_lblID" />
 
     <TextView
         android:id="@+id/tv_connectionStatus"
         android:layout_width="260dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="40dp"
-        android:layout_marginBottom="460dp"
+        android:layout_marginStart="20dp"
         android:text="--"
-        app:layout_constraintBottom_toBottomOf="@id/frame_layout"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintStart_toStartOf="@id/tv_semicolon_connection"
+        app:layout_constraintTop_toTopOf="@id/tv_lblConnection" />
+    <TextView
+        android:id="@+id/tv_ID"
+        android:layout_width="260dp"
+        android:layout_height="wrap_content"
+        android:text="--"
+        app:layout_constraintStart_toStartOf="@id/tv_connectionStatus"
+        app:layout_constraintTop_toTopOf="@id/tv_lblID" />
 
     <TextView
         android:id="@+id/tv_lblLatitude"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="28dp"
         android:text="Latitude"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tv_lblConnection" />
+        app:layout_constraintStart_toStartOf="@id/tv_lblConnection"
+        app:layout_constraintTop_toBottomOf="@id/tv_lblConnection" />
 
     <TextView
         android:id="@+id/tv_Latitude"
         android:layout_width="260dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
-        android:layout_marginEnd="40dp"
         android:text="--"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tv_connectionStatus" />
+        app:layout_constraintStart_toStartOf="@id/tv_connectionStatus"
+        app:layout_constraintTop_toTopOf="@id/tv_lblLatitude" />
 
 
     <TextView
         android:id="@+id/tv_lblLongitude"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="32dp"
-        android:text="Longitude"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tv_lblLatitude" />
+        android:text="Latitude"
+        app:layout_constraintStart_toStartOf="@id/tv_lblLatitude"
+        app:layout_constraintTop_toBottomOf="@id/tv_lblLatitude" />
 
     <TextView
         android:id="@+id/tv_Longitude"
         android:layout_width="260dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
-        android:layout_marginEnd="40dp"
         android:text="--"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tv_Latitude" />
+        app:layout_constraintEnd_toEndOf="@id/tv_connectionStatus"
+        app:layout_constraintTop_toTopOf="@id/tv_lblLongitude" />
 
     <TextView
-        android:id="@+id/textView4"
+        android:id="@+id/tv_semicolon_connection"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="308dp"
+        android:layout_marginStart="20dp"
         android:text=":"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintStart_toEndOf="@id/tv_lblConnection"
+        app:layout_constraintTop_toTopOf="@id/tv_lblConnection" />
 
     <TextView
-        android:id="@+id/textView5"
+        android:id="@+id/tv_semicolon_latitude"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="72dp"
-        android:layout_marginEnd="308dp"
+        android:layout_marginStart="20dp"
         android:text=":"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintStart_toEndOf="@id/tv_lblConnection"
+        app:layout_constraintTop_toTopOf="@id/tv_lblLatitude" />
 
     <TextView
-        android:id="@+id/textView6"
+        android:id="@+id/tv_semicolon_Longirude"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
-        android:layout_marginEnd="268dp"
+        android:layout_marginStart="20dp"
         android:text=":"
-        app:layout_constraintEnd_toEndOf="@id/tv_Latitude"
-        app:layout_constraintTop_toTopOf="@id/textView4" />
+        app:layout_constraintStart_toEndOf="@id/tv_lblConnection"
+        app:layout_constraintTop_toTopOf="@id/tv_lblLongitude" />
+
+    <TextView
+        android:id="@+id/tv_semicolon_ID"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:text=":"
+        app:layout_constraintStart_toEndOf="@id/tv_lblConnection"
+        app:layout_constraintTop_toTopOf="@id/tv_lblID" />
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
