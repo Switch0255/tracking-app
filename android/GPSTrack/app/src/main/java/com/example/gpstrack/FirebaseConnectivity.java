@@ -24,11 +24,11 @@ import java.util.Map;
 public class FirebaseConnectivity {
     static FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-    public static void writeData(List<LightLocation> data, String user){
+    public static void writeData(List<LightLocation> data, String id){
 
-        DocumentReference washingtonRef = db.collection("users").document(user);
+        DocumentReference docRef = db.collection("fahrzeuge").document(id);
 
-        washingtonRef
+        docRef
                 .update("coords", data)
                 .addOnSuccessListener(new OnSuccessListener<Void>() {
                     @Override

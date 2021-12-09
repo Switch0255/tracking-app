@@ -60,7 +60,7 @@ public class AppService extends Service{
                 //updateNotification(Utils.FOREGROUND_SERVICE_ID,"Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
 
                 locationList.add(new LightLocation(location));
-                //FirebaseConnectivity.writeData(locationList, "rY1UNukx3sXl6rDYVz9V");
+                FirebaseConnectivity.writeData(locationList, "GIAB123");
             }
         };
     }
