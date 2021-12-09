@@ -18,9 +18,6 @@
         android:theme="@style/Theme.GPSTrack" >
         <activity
             android:name=".MainActivity"
-            android:exported="true" />
-        <activity
-            android:name=".LoginActivity"
             android:exported="true"
             android:label="GPSTrack" >
             <intent-filter>
@@ -29,6 +26,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"

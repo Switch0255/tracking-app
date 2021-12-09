@@ -43,15 +43,10 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
     protected SupportMapFragment supportMapFragment;
     protected GoogleMap mMap;
 
-    private static final int PERMISSION_FINE_LOCATION_CODE = 99;
-    private static final int PERMISSION_COARSE_LOCATION_CODE = 100;
-    private static final int PERMISSION_BACKGROUND_LOCATION = 101;
     private static final float GEOFENCE_RADIUS = 100;
     private GeofencingClient geofencingClient;
 
-    private static final String geofenceID = "BERLINER_PLATZ_ID";
     private static final String GEOFENCE_ID = "GEFENCE_FIXED_ID";
-    private static final LatLng GEOFENCE_LATLNG = new LatLng(50.5870, 8.6829);
     private PendingIntent pendingIntent;
 
 
@@ -71,9 +66,9 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
         mMap = googleMap;
 
         //LatLng berlinerPlatz = new LatLng(50.5837, 8.6792);
-        mMap.addMarker(new MarkerOptions().position(GEOFENCE_LATLNG).title("THM"));
+        mMap.addMarker(new MarkerOptions().position(Utils.GEOFENCE_LATLNG).title("THM"));
         //mMap.moveCamera(CameraUpdateFactory.newLatLng(GEOFENCE_LATLNG));
-        addCircle(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
+        addCircle(Utils.GEOFENCE_LATLNG, GEOFENCE_RADIUS);
         //addGeofence(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
         enableUserLocation();
     }
@@ -88,9 +83,9 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
         } else {
             // Ask For Permission
             if (ActivityCompat.shouldShowRequestPermissionRationale(getActivity(), Manifest.permission.ACCESS_FINE_LOCATION)) {
-                ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, PERMISSION_FINE_LOCATION_CODE);
+                ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, Utils.PERMISSION_FINE_LOCATION_CODE);
             } else {
-                ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, PERMISSION_FINE_LOCATION_CODE);
+                ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, Utils.PERMISSION_FINE_LOCATION_CODE);
             }
         }
     }
@@ -121,8 +116,6 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
             // Ask for Permissions
         }
     }
-
-
 
     public GeofencingRequest getGeofencingRequest(Geofence geofence){
         return new GeofencingRequest.Builder()
@@ -173,7 +166,7 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
             }
             switch(transitionType){
                 case Geofence.GEOFENCE_TRANSITION_ENTER:
-                    NotificationCompat.Builder enter_notification = new NotificationCompat.Builder(context, MainActivity.NOTIFICATION_CHANNEL_ID_2)
+                    NotificationCompat.Builder enter_notification = new NotificationCompat.Builder(context, Utils.NOTIFICATION_CHANNEL_ID_GEOFENCE)
                             .setSmallIcon(R.drawable.ic_android_notification)
                             .setContentText("You have entered the Service Zone")
                             .setContentTitle("In the Service Zone")
@@ -182,7 +175,7 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
                     break;
 
                 case Geofence.GEOFENCE_TRANSITION_EXIT:
-                    NotificationCompat.Builder exit_notification = new NotificationCompat.Builder(context, MainActivity.NOTIFICATION_CHANNEL_ID)
+                    NotificationCompat.Builder exit_notification = new NotificationCompat.Builder(context, Utils.NOTIFICATION_CHANNEL_ID_GEOFENCE)
                             .setSmallIcon(R.drawable.ic_android_notification)
                             .setContentText("You have exited the Service Zone, Please return ASAP")
                             .setContentTitle("Out of Service Zone")

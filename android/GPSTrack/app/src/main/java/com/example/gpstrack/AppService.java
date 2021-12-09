@@ -35,7 +35,6 @@ public class AppService extends Service{
 
     private NotificationCompat.Builder notificationBuilder;
     // Notification ID for ForegroundService
-    private final int FOREGROUND_SERVICE_ID = 1012;
 
     private List<LightLocation> locationList = new ArrayList<>();
 
@@ -46,10 +45,10 @@ public class AppService extends Service{
     public void onCreate() {
         super.onCreate();
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
-        notificationBuilder = new NotificationCompat.Builder(getApplicationContext(), MainActivity.NOTIFICATION_CHANNEL_ID)
+        notificationBuilder = new NotificationCompat.Builder(getApplicationContext(), Utils.NOTIFICATION_CHANNEL_ID_SERVICE)
                 .setSmallIcon(R.drawable.ic_android_notification)
-                .setContentText("Service is Running")
-                .setContentTitle("ServiceApp is Running");
+                .setContentText(Utils.NOTIFICATION_TEXT_SERVICE)
+                .setContentTitle(Utils.NOTIFICATION_TITLE_SERVICE);
 
         // Use Looper.myLooper() so the app runs on the backgound thread.
         locationCallback = new LocationCallback() {
@@ -58,21 +57,17 @@ public class AppService extends Service{
                 super.onLocationResult(locationResult);
                 if(locationResult == null) return;
                 Location location = locationResult.getLastLocation();
-                updateNotification(FOREGROUND_SERVICE_ID,"Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
+                //updateNotification(Utils.FOREGROUND_SERVICE_ID,"Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
 
                 locationList.add(new LightLocation(location));
                 //FirebaseConnectivity.writeData(locationList, "rY1UNukx3sXl6rDYVz9V");
-
-
             }
         };
-        System.out.println(TAG + " : OnCreate : Called");
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        System.out.println(TAG + " : onStartCommand : Called");
-        startForeground(FOREGROUND_SERVICE_ID,notificationBuilder.build());
+        startForeground(Utils.FOREGROUND_SERVICE_ID,notificationBuilder.build());
         getLocationUpdates();
         return START_STICKY;
     }
