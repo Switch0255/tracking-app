@@ -24,7 +24,6 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.tasks.OnSuccessListener;
 
 
@@ -42,32 +41,10 @@ public class MainActivity extends AppCompatActivity {
     private LocationCallback locationCallback;
     protected Location mlocation;
 
-
-    private static final float GEOFENCE_RADIUS = 100;
-
     private AppMapFragment fragment;
     private String[] app_permissions = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION};
 
     private SharedPreferences sharedPreferences;
-    private SharedPreferences.Editor editor;
-
-
-    private void checkLogin(){
-        sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
-        String id = sharedPreferences.getString(Utils.ID, "");
-        boolean login_successful = sharedPreferences.getBoolean(Utils.LOGIN_SUCCESSFUL, false);
-
-        if(id != null  && login_successful){
-            this.tv_id = findViewById(R.id.tv_ID);
-            this.tv_id.setText(id);
-        }
-        else{
-            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-            startActivity(intent);
-            finish();
-        }
-    }
-
 
     /*
      * Create the App
@@ -79,11 +56,11 @@ public class MainActivity extends AppCompatActivity {
 
         // Check if Google Play Services are available . Return if not
         if(!checkGooglePlayService()){
-            Toast.makeText(this,"Google Play is not Installed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,Utils.ERROR_CODE.get(Utils.GOOGLE_PLAY_SERVICES), Toast.LENGTH_SHORT).show();
             finish();
         }
         checkPermissions(); // Check for permissions
-        checkLogin();
+        checkLogin(); // Check For Login
 
         // Initialize the Fields from Layout
         this.tv_connectionStatus = findViewById(R.id.tv_connectionStatus);
@@ -91,7 +68,6 @@ public class MainActivity extends AppCompatActivity {
         this.tv_latitide = findViewById(R.id.tv_Latitude);
         this.btn_start = findViewById(R.id.button_start);
         this.btn_stop = findViewById(R.id.button_stop);
-
 
         initLocationRequest();                      // Initialize LocationRequest Object
         initLocationCallback();                     // Initialize LocationCallback Object
@@ -120,7 +96,7 @@ public class MainActivity extends AppCompatActivity {
                         });
                     }
                 } else {
-                    Toast.makeText(this, "Permission Denied, Closing App", Toast.LENGTH_SHORT);
+                    Toast.makeText(this, Utils.ERROR_CODE.get(Utils.PERMISSION_FINE_LOCATION_CODE), Toast.LENGTH_SHORT).show();
                     finish();
                 }
                 break;
@@ -129,7 +105,7 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(this, "This Permissions are needed by the App to function", Toast.LENGTH_LONG).show();
                     requestPermissions(new String[]{app_permissions[2]}, Utils.PERMISSION_BACKGROUND_LOCATION );
                     if(grantResults[0] != PackageManager.PERMISSION_DENIED){
-                        Toast.makeText(this, "Permission Denied, Closing App", Toast.LENGTH_SHORT);
+                        Toast.makeText(this, "Permission Denied, Closing App", Toast.LENGTH_SHORT).show();
                         finish();
                     }
                 }
@@ -207,7 +183,7 @@ public class MainActivity extends AppCompatActivity {
     public void startService(View v){
         Intent serviceIntent = new Intent(this, AppService.class);
         startForegroundService(serviceIntent);
-        fragment.addGeofence(Utils.GEOFENCE_LATLNG, GEOFENCE_RADIUS);
+        fragment.addGeofence(Utils.GEOFENCE_LATLNG, Utils.GEOFENCE_RADIUS);
     }
 
     /*
@@ -236,7 +212,7 @@ public class MainActivity extends AppCompatActivity {
         else{
             this.tv_latitide.setText("Location not Detected");
             this.tv_longitude.setText("Location not Detected");
-            Toast.makeText(getApplicationContext(), "GPS not detected", Toast.LENGTH_SHORT);
+            Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.GPS_ERROR_CODE), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -261,5 +237,25 @@ public class MainActivity extends AppCompatActivity {
             requestPermissions(new String[]{app_permissions[1]}, Utils.PERMISSION_COARSE_LOCATION_CODE);
         }
     }
+
+    /*
+     *
+     */
+    private void checkLogin(){
+        sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
+        String id = sharedPreferences.getString(Utils.ID, "");
+        boolean login_successful = sharedPreferences.getBoolean(Utils.LOGIN_SUCCESSFUL, false);
+
+        if(id != null  && login_successful){
+            this.tv_id = findViewById(R.id.tv_ID);
+            this.tv_id.setText(id);
+        }
+        else{
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            startActivity(intent);
+            finish();
+        }
+    }
+
 
 }

@@ -6,20 +6,25 @@ import android.content.SharedPreferences;
 
 import com.google.android.gms.maps.model.LatLng;
 
+import java.util.HashMap;
+
 public class Utils extends Application {
 
 
     // Login Strings
     public final static String LOGIN = "LOGIN";
     public final static String ID = "ID";
-    public final static String ID_LOGIN = "Pass";
     public final static String LOGIN_SUCCESSFUL = "LOGIN_SUCCESSFUL";
 
     // Permissions Code
-    public static final int PERMISSION_FINE_LOCATION_CODE = 99;
-    public static final int PERMISSION_COARSE_LOCATION_CODE = 100;
-    public static final int PERMISSION_BACKGROUND_LOCATION = 101;
-    public static final int PERMISSION_FORGEGROUND_SERVICE = 102;
+    public static final int GOOGLE_PLAY_SERVICES = 100;
+    public static final int PERMISSION_FINE_LOCATION_CODE = 101;
+    public static final int PERMISSION_COARSE_LOCATION_CODE = 102;
+    public static final int PERMISSION_BACKGROUND_LOCATION = 103;
+    public static final int PERMISSION_FORGEGROUND_SERVICE = 104;
+    public static final int PERMISSION_INTERNET = 105;
+    public static final int GPS_ERROR_CODE = 106;
+    public static final int LOGIN_ERROR_CODE = 107;
 
     // LocationRequest Values
     public final static int DEFAULT_INTERVAL = 1000;
@@ -28,6 +33,8 @@ public class Utils extends Application {
 
     // Geofence
     public static final LatLng GEOFENCE_LATLNG = new LatLng(50.5870, 8.6829);
+    public static final float GEOFENCE_RADIUS = 1000;
+    public static final String GEOFENCE_ID = "GEOFENCE_ID";
 
     // Notifications
     public static final String NOTIFICATION_CHANNEL_ID_SERVICE = "Service Channel";
@@ -41,26 +48,16 @@ public class Utils extends Application {
     // Service
     public static final int FOREGROUND_SERVICE_ID = 1012;
 
+    public static final HashMap <Integer, String> ERROR_CODE = new HashMap<Integer, String>(){{
+        put(GOOGLE_PLAY_SERVICES, "GOOGLE_PLAY_SERVICE NOT AVAILABLE");
+        put(PERMISSION_FINE_LOCATION_CODE, "PRECICE LOCATION PERMISSION DENIED");
+        put(PERMISSION_COARSE_LOCATION_CODE, "LOCATION PERMISSION ACCESS DENIED");
+        put(PERMISSION_BACKGROUND_LOCATION, "BACKGROUND LOCATION PERMISSION DENIED");
+        put(PERMISSION_INTERNET, "INTERNET NOT CONNECTED");
+        put(GPS_ERROR_CODE, "GPS NOT AVAILABLE");
+        put(LOGIN_ERROR_CODE, "FAILED TO LOGIN");
+        put(108, "SERVER NOT AVAILABLE");
+    }};
 
-    //
-    public static boolean checkLoginMatch(SharedPreferences sharedPreferences, String id){
-        String id_sharedPreferences = sharedPreferences.getString(ID, "");
-        if(id.equals(id_sharedPreferences)){
-            return true;
-        }
-        return false;
-    }
-
-    /*
-     *
-     * TO DO
-     * ADD CODE HERE TO CHECK if ID is in Databse
-     *
-     */
-    public static boolean checkIdInDB(String ID){
-        if(ID.equals(ID_LOGIN)) return true;
-        return false;
-    }
-    
 
 }

@@ -4,13 +4,8 @@ import static com.example.gpstrack.MainActivity.TAG;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-
-import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.location.Location;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -19,7 +14,6 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -53,20 +47,9 @@ public class LoginActivity extends AppCompatActivity {
 
     }
 
-    private void checkLogin(){
-        if(sharedPreferences == null){
-            sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
-        }
-        String id = sharedPreferences.getString(Utils.ID, "");
-
-        if(id != null && !id.equals("")){
-            login(id);
-        }
-    }
-
     private void login(String id) {
         if(id.equals(null)){
-            Toast.makeText(getApplicationContext(), "ID is Empty", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.LOGIN_ERROR_CODE), Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -86,7 +69,7 @@ public class LoginActivity extends AppCompatActivity {
                         finish();
                     } else {
                         editor.putBoolean(Utils.LOGIN_SUCCESSFUL, false);
-                        Toast.makeText(getApplicationContext(), "ID is incorrect", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.LOGIN_ERROR_CODE), Toast.LENGTH_SHORT).show();
                     }
                 } else {
                     Log.d(TAG, "get failed with ", task.getException());
@@ -94,13 +77,6 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
 
-        /*
-        if (Utils.checkIdInDB(id)) {
-
-        }
-        else{
-
-        }*/
     }
 
 

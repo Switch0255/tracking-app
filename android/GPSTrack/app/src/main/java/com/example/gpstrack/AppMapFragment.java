@@ -12,7 +12,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
@@ -26,32 +25,25 @@ import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingEvent;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.CircleOptions;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
-
-import java.util.List;
 import java.util.Random;
 
 public class AppMapFragment extends Fragment implements OnMapReadyCallback {
     protected SupportMapFragment supportMapFragment;
     protected GoogleMap mMap;
 
-    private static final float GEOFENCE_RADIUS = 100;
     private GeofencingClient geofencingClient;
 
-    private static final String GEOFENCE_ID = "GEFENCE_FIXED_ID";
     private PendingIntent pendingIntent;
 
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_map, container, false);
         supportMapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.frg_map);
@@ -64,12 +56,8 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
         mMap = googleMap;
-
-        //LatLng berlinerPlatz = new LatLng(50.5837, 8.6792);
         mMap.addMarker(new MarkerOptions().position(Utils.GEOFENCE_LATLNG).title("THM"));
-        //mMap.moveCamera(CameraUpdateFactory.newLatLng(GEOFENCE_LATLNG));
-        addCircle(Utils.GEOFENCE_LATLNG, GEOFENCE_RADIUS);
-        //addGeofence(GEOFENCE_LATLNG, GEOFENCE_RADIUS);
+        addCircle(Utils.GEOFENCE_LATLNG, Utils.GEOFENCE_RADIUS);
         enableUserLocation();
     }
 
@@ -106,7 +94,7 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
      * Add a Geofence
      */
     public void addGeofence(LatLng latLng, float radius) {
-        Geofence geofence = getGeofence(GEOFENCE_ID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
+        Geofence geofence = getGeofence(Utils.GEOFENCE_ID, latLng, radius, Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT);
         GeofencingRequest geofencingRequest = getGeofencingRequest(geofence);
         PendingIntent pendingIntent = getPendingIntent();
         try {
@@ -124,7 +112,7 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
                 .build();
     }
 
-    public Geofence getGeofence(String ID, LatLng latlng, float radius, int transitiontype ){
+    public Geofence getGeofence(String ID, @NonNull LatLng latlng, float radius, int transitiontype ){
         return new Geofence.Builder()
                 .setCircularRegion(latlng.latitude, latlng.longitude,radius )
                 .setRequestId(ID)
@@ -154,7 +142,6 @@ public class AppMapFragment extends Fragment implements OnMapReadyCallback {
         public void onReceive(Context context, Intent intent) {
             GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
             // For use when multiple geofences are added
-            //List<Geofence> geofenceList = geofencingEvent.getTriggeringGeofences();
             int transitionType = geofencingEvent.getGeofenceTransition();
             PendingIntent pendingIntent = null;
             Intent intent1 = new Intent(context, MainActivity.class);
