@@ -55,8 +55,9 @@ public class MainActivity extends AppCompatActivity {
     private void checkLogin(){
         sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
         String id = sharedPreferences.getString(Utils.ID, "");
+        boolean login_successful = sharedPreferences.getBoolean(Utils.LOGIN_SUCCESSFUL, false);
 
-        if(id != null  && Utils.checkIdInDB(id)){
+        if(id != null  && login_successful){
             this.tv_id = findViewById(R.id.tv_ID);
             this.tv_id.setText(id);
         }

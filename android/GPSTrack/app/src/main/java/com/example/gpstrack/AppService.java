@@ -7,6 +7,7 @@ import android.app.Service;
 import android.app.TaskStackBuilder;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.IBinder;
 import android.os.Looper;
@@ -33,6 +34,8 @@ public class AppService extends Service{
     private FusedLocationProviderClient fusedLocationProviderClient;
     private LocationCallback locationCallback;
 
+    private SharedPreferences sharedPreferences;
+
     private NotificationCompat.Builder notificationBuilder;
     // Notification ID for ForegroundService
 
@@ -44,6 +47,7 @@ public class AppService extends Service{
     @Override
     public void onCreate() {
         super.onCreate();
+        sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
         notificationBuilder = new NotificationCompat.Builder(getApplicationContext(), Utils.NOTIFICATION_CHANNEL_ID_SERVICE)
                 .setSmallIcon(R.drawable.ic_android_notification)
@@ -60,7 +64,7 @@ public class AppService extends Service{
                 //updateNotification(Utils.FOREGROUND_SERVICE_ID,"Latitude : " + location.getLatitude() + ", Longitude : " + location.getLongitude());
 
                 locationList.add(new LightLocation(location));
-                FirebaseConnectivity.writeData(locationList, "GIAB123");
+                FirebaseConnectivity.writeData(locationList, sharedPreferences.getString(Utils.ID, ""));
             }
         };
     }

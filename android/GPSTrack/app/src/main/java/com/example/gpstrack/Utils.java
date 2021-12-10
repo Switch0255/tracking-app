@@ -13,6 +13,7 @@ public class Utils extends Application {
     public final static String LOGIN = "LOGIN";
     public final static String ID = "ID";
     public final static String ID_LOGIN = "Pass";
+    public final static String LOGIN_SUCCESSFUL = "LOGIN_SUCCESSFUL";
 
     // Permissions Code
     public static final int PERMISSION_FINE_LOCATION_CODE = 99;

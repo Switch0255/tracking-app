@@ -1,5 +1,7 @@
 package com.example.gpstrack;
 
+import static com.example.gpstrack.MainActivity.TAG;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -10,12 +12,17 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -62,16 +69,38 @@ public class LoginActivity extends AppCompatActivity {
             Toast.makeText(getApplicationContext(), "ID is Empty", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        DocumentReference docRef = FirebaseConnectivity.db.collection("fahrzeuge").document(id);
+        docRef.get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
+            @Override
+            public void onComplete(@NonNull Task<DocumentSnapshot> task) {
+                if (task.isSuccessful()) {
+                    DocumentSnapshot document = task.getResult();
+                    if (document.exists()) {
+                        editor.putBoolean(Utils.LOGIN_SUCCESSFUL, true);
+                        editor.putString(Utils.ID, id);
+                        editor.commit();
+
+                        Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                        startActivity(intent);
+                        finish();
+                    } else {
+                        editor.putBoolean(Utils.LOGIN_SUCCESSFUL, false);
+                        Toast.makeText(getApplicationContext(), "ID is incorrect", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Log.d(TAG, "get failed with ", task.getException());
+                }
+            }
+        });
+
+        /*
         if (Utils.checkIdInDB(id)) {
-            editor.putString(Utils.ID, id);
-            editor.commit();
-            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-            startActivity(intent);
-            finish();
+
         }
         else{
-            Toast.makeText(getApplicationContext(), "ID is incorrect", Toast.LENGTH_SHORT).show();
-        }
+
+        }*/
     }
 
 
