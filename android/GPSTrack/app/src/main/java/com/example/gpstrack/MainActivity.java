@@ -249,7 +249,12 @@ public class MainActivity extends AppCompatActivity {
     private void checkLogin(){
         sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
         String id = sharedPreferences.getString(Utils.ID, "");
-        checkInDB(id);
+        if(id == null || id.equals("")){
+            goToLoginActivity(0);
+        }
+        else{
+            checkInDB(id);
+        }
         this.tv_id = findViewById(R.id.tv_ID);
         this.tv_id.setText(id);
     }
@@ -263,13 +268,8 @@ public class MainActivity extends AppCompatActivity {
                     DocumentSnapshot document = task.getResult();
                     if (document.exists()) {
 
-
                     } else {
-                        Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.LOGIN_ERROR_CODE), Toast.LENGTH_SHORT).show();
-                        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-                        startActivity(intent);
-                        finish();
-
+                        goToLoginActivity(Utils.LOGIN_ERROR_CODE);
                     }
                 } else {
                     Log.d(TAG, "get failed with ", task.getException());
@@ -278,5 +278,13 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void goToLoginActivity(int errorCode){
+        if(errorCode != 0){
+            Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(errorCode), Toast.LENGTH_SHORT).show();
+        }
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        startActivity(intent);
+        finish();
+    }
 
 }
