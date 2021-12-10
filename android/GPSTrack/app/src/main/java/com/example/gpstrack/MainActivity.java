@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -24,7 +25,11 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 
 public class MainActivity extends AppCompatActivity {
@@ -244,17 +249,33 @@ public class MainActivity extends AppCompatActivity {
     private void checkLogin(){
         sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
         String id = sharedPreferences.getString(Utils.ID, "");
-        boolean login_successful = sharedPreferences.getBoolean(Utils.LOGIN_SUCCESSFUL, false);
+        checkInDB(id);
+        this.tv_id = findViewById(R.id.tv_ID);
+        this.tv_id.setText(id);
+    }
 
-        if(id != null  && login_successful){
-            this.tv_id = findViewById(R.id.tv_ID);
-            this.tv_id.setText(id);
-        }
-        else{
-            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-            startActivity(intent);
-            finish();
-        }
+    private void checkInDB(String id){
+        DocumentReference docRef = FirebaseConnectivity.db.collection("fahrzeuge").document(id);
+        docRef.get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
+            @Override
+            public void onComplete(@NonNull Task<DocumentSnapshot> task) {
+                if (task.isSuccessful()) {
+                    DocumentSnapshot document = task.getResult();
+                    if (document.exists()) {
+
+
+                    } else {
+                        Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.LOGIN_ERROR_CODE), Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                        startActivity(intent);
+                        finish();
+
+                    }
+                } else {
+                    Log.d(TAG, "get failed with ", task.getException());
+                }
+            }
+        });
     }
 
 
