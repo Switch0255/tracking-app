@@ -18,6 +18,8 @@ import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 
+import java.util.Locale;
+
 public class LoginActivity extends AppCompatActivity {
 
     EditText edit_ID;
@@ -41,7 +43,7 @@ public class LoginActivity extends AppCompatActivity {
         btn_login.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                login(edit_ID.getText().toString());
+                login(edit_ID.getText().toString().toUpperCase(Locale.ROOT).replaceAll("-", "").replaceAll(" ", ""));
             }
         });
 
@@ -52,6 +54,8 @@ public class LoginActivity extends AppCompatActivity {
             Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.LOGIN_ERROR_CODE), Toast.LENGTH_SHORT).show();
             return;
         }
+
+        //id = id.toUpperCase(Locale.ROOT).replaceAll("-", "").replaceAll(" ", "");
 
         DocumentReference docRef = FirebaseConnectivity.db.collection("fahrzeuge").document(id);
         docRef.get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
