@@ -39,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
     // TEXT VIEWS
     private TextView tv_latitide, tv_longitude, tv_connectionStatus, tv_id;
     // BUTTONS
-    private Button btn_start, btn_stop;
+    private Button btn_start, btn_stop, btn_logout;
 
     private FusedLocationProviderClient fusedLocationProviderClient;
     private LocationRequest locationRequest;
@@ -73,7 +73,7 @@ public class MainActivity extends AppCompatActivity {
         this.tv_latitide = findViewById(R.id.tv_Latitude);
         this.btn_start = findViewById(R.id.button_start);
         this.btn_stop = findViewById(R.id.button_stop);
-
+        this.btn_logout = findViewById(R.id.button_logout);
         initLocationRequest();                      // Initialize LocationRequest Object
         initLocationCallback();                     // Initialize LocationCallback Object
         initFusedLocationProviderClient();          // Initialize FusedLocationProviderClient Oject
@@ -83,6 +83,17 @@ public class MainActivity extends AppCompatActivity {
         createNotificationChannel(Utils.NOTIFICATION_CHANNEL_ID_GEOFENCE, Utils.NOTIFICATION_CHANNEL_NAME_GEOFENCE, NotificationManager.IMPORTANCE_LOW);        // Create a NotificationChannel used by Geofence
         btn_start.setOnClickListener(this::startService);       // call startServicer(View v) method when clicked
         btn_stop.setOnClickListener(this :: stopService);       // call stopService(View v) method when clicked
+        btn_logout.setOnClickListener(this :: logout);
+    }
+
+    private void logout(View view) {
+
+        stopService(view);
+        sharedPreferences.edit().clear();
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        startActivity(intent);
+        finish();
+
     }
 
     @Override
