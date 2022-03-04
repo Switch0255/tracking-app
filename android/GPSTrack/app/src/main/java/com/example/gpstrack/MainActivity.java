@@ -36,15 +36,17 @@ import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 
+import java.util.Locale;
+
 
 public class MainActivity extends AppCompatActivity {
 
     public static final String TAG = "MainActivity";
 
     // TEXT VIEWS
-    private TextView tv_latitide, tv_longitude, tv_connectionStatus, tv_id;
+    private TextView tv_latitide, tv_longitude, tv_connectionStatus, tv_id, tv_location, tv_background, tv_fine;
     // BUTTONS
-    private Button btn_start, btn_stop, btn_logout;
+    private Button btn_start, btn_stop, btn_logout, btn_refresh_permission;
 
     private FusedLocationProviderClient fusedLocationProviderClient;
     private LocationRequest locationRequest;
@@ -78,9 +80,14 @@ public class MainActivity extends AppCompatActivity {
         this.tv_connectionStatus = findViewById(R.id.tv_connectionStatus);
         this.tv_longitude = findViewById(R.id.tv_Longitude);
         this.tv_latitide = findViewById(R.id.tv_Latitude);
+        this.tv_location = findViewById(R.id.tv_location);
+        this.tv_background = findViewById(R.id.tv_backgournd);
+        this.tv_fine = findViewById(R.id.tv_fine);
+
         this.btn_start = findViewById(R.id.button_start);
         this.btn_stop = findViewById(R.id.button_stop);
         this.btn_logout = findViewById(R.id.button_logout);
+        this.btn_refresh_permission = findViewById(R.id.btn_refresh_permission);
 
 
         //initMapFragment();                          // Initialize the MapFragement
@@ -90,6 +97,12 @@ public class MainActivity extends AppCompatActivity {
         btn_start.setOnClickListener(this::startService);       // call startServicer(View v) method when clicked
         btn_stop.setOnClickListener(this :: stopService);       // call stopService(View v) method when clicked
         btn_logout.setOnClickListener(this :: logout);
+        btn_refresh_permission.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                checkPermissions();
+            }
+        });
 
         checkPermissions();
         initLocationRequest();                      // Initialize LocationRequest Object
@@ -114,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
         switch (requestCode){
             case Utils.PERMISSION_COARSE_LOCATION_CODE:
                 if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-
+                    this.tv_location.setText(Utils.GRANTED);
                     if(ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED){
                         fusedLocationProviderClient.getLastLocation().addOnSuccessListener(MainActivity.this, new OnSuccessListener<Location>() {
                             @Override
@@ -125,26 +138,25 @@ public class MainActivity extends AppCompatActivity {
                         });
                     }
                 } else if(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_DENIED){
+                    this.tv_location.setText(Utils.DENIED);
                     Toast.makeText(this, Utils.ERROR_CODE.get(Utils.PERMISSION_COARSE_LOCATION_CODE), Toast.LENGTH_SHORT).show();
                 }
                 break;
             case Utils.PERMISSION_BACKGROUND_LOCATION:
                 if(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED){
-
+                    this.tv_background.setText(Utils.GRANTED);
                 }
                 else{
-
+                    this.tv_background.setText(Utils.DENIED);
                 }
                 break;
             case Utils.PERMISSION_FINE_LOCATION_CODE:
                 if(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED){
-
-                }
-                else if(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_DENIED){
-                    Toast.makeText(this, Utils.ERROR_CODE.get(Utils.PERMISSION_FINE_LOCATION_CODE), Toast.LENGTH_SHORT).show();
+                    this.tv_fine.setText(Utils.GRANTED);
                 }
                 else {
                     Toast.makeText(this, Utils.ERROR_CODE.get(Utils.PERMISSION_FINE_LOCATION_CODE), Toast.LENGTH_LONG).show();
+                    this.tv_fine.setText(Utils.DENIED);
                 }
                 break;
         }
@@ -220,8 +232,11 @@ public class MainActivity extends AppCompatActivity {
      */
     public void startService(View v){
         if(ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION ) == PackageManager.PERMISSION_GRANTED  && ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED){
-            Intent serviceIntent = new Intent(this, AppService.class);
-            startForegroundService(serviceIntent);
+            if(checkInternet()){
+                Intent serviceIntent = new Intent(this, AppService.class);
+                startForegroundService(serviceIntent);
+            }
+
         }
         else if(ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED){
             Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.PERMISSION_COARSE_LOCATION_CODE), Toast.LENGTH_SHORT).show();
@@ -276,15 +291,36 @@ public class MainActivity extends AppCompatActivity {
      * Ask for permissions needed by the app if not already given
      */
     private void checkPermissions(){
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ) {
-            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, Utils.PERMISSION_FINE_LOCATION_CODE );
-        }
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED ) {
-            requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, Utils.PERMISSION_BACKGROUND_LOCATION );
-        }
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED){
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED){
             requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, Utils.PERMISSION_COARSE_LOCATION_CODE);
         }
+        else if(ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_DENIED){
+            this.tv_background.setText(Utils.DENIED);
+        }
+        else{
+            this.tv_background.setText(Utils.GRANTED);
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, Utils.PERMISSION_FINE_LOCATION_CODE );
+        }
+        else if(ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_DENIED){
+            this.tv_fine.setText(Utils.DENIED);
+        }
+        else{
+            this.tv_fine.setText(Utils.GRANTED);
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED ) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, Utils.PERMISSION_BACKGROUND_LOCATION );
+        }
+        else if(ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_DENIED){
+            this.tv_background.setText(Utils.DENIED);
+        }
+        else{
+            this.tv_background.setText(Utils.GRANTED);
+        }
+
+
+
     }
 
     /*
@@ -329,6 +365,22 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = new Intent(MainActivity.this, LoginActivity.class);
         startActivity(intent);
         finish();
+    }
+
+    private boolean checkInternet(){
+        ConnectivityManager connectivityManager = getSystemService(ConnectivityManager.class);
+        Network currentNetwork = connectivityManager.getActiveNetwork();
+
+        NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(currentNetwork);
+
+        if(caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)){
+            return true;
+        }
+        else{
+            Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.INTERNET_NOT_AVAILABLE), Toast.LENGTH_SHORT).show();
+        }
+        return false;
+
     }
 
 }

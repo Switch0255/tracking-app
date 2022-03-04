@@ -9,11 +9,13 @@
     <FrameLayout
         android:id="@+id/frame_layout"
         android:name="com.google.android.gms.maps.SupportMapFragment"
-        android:layout_width="match_parent"
-        android:layout_height="500dp"
-        android:layout_marginTop="20dp"
+        android:layout_width="457dp"
+        android:layout_height="370dp"
+        android:layout_marginTop="152dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_lblLongitude" />
+        app:layout_constraintTop_toBottomOf="@id/tv_lblLongitude" >
+
+    </FrameLayout>
 
     <Button
         android:id="@+id/button_start"
@@ -48,6 +50,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Connection"
+        android:layout_marginTop="50dp"
         app:layout_constraintStart_toStartOf="@id/tv_lblID"
         app:layout_constraintTop_toBottomOf="@id/tv_lblID" />
 
@@ -138,15 +141,106 @@
         app:layout_constraintTop_toTopOf="@id/tv_lblID" />
 
 
+    <TextView
+        android:id="@+id/tv_permissions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Permissions"
+        app:layout_constraintStart_toStartOf="@id/tv_lblLongitude"
+        app:layout_constraintTop_toBottomOf="@id/tv_lblLongitude" />
+
+    <TextView
+        android:id="@+id/tv_permissions_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Location"
+        app:layout_constraintStart_toStartOf="@id/tv_permissions"
+        app:layout_constraintTop_toBottomOf="@id/tv_permissions" />
+
+    <TextView
+        android:id="@+id/tv_permissions_background"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Backgound"
+        app:layout_constraintStart_toStartOf="@id/tv_permissions"
+        app:layout_constraintTop_toBottomOf="@id/tv_permissions_location" />
+
+    <TextView
+        android:id="@+id/tv_permissions_fine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Fine"
+        app:layout_constraintStart_toStartOf="@id/tv_permissions"
+        app:layout_constraintTop_toBottomOf="@id/tv_permissions_background" />
+
+    <TextView
+        android:id="@+id/tv_semicolon_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:text=":"
+        app:layout_constraintStart_toEndOf="@id/tv_lblConnection"
+        app:layout_constraintTop_toTopOf="@id/tv_permissions_location" />
+
+    <TextView
+        android:id="@+id/tv_semicolon_background"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:text=":"
+        app:layout_constraintStart_toEndOf="@id/tv_lblConnection"
+        app:layout_constraintTop_toTopOf="@id/tv_permissions_background" />
+
+    <TextView
+        android:id="@+id/tv_semicolon_fine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:text=":"
+        app:layout_constraintStart_toEndOf="@id/tv_lblConnection"
+        app:layout_constraintTop_toTopOf="@id/tv_permissions_fine" />
+
+    <TextView
+        android:id="@+id/tv_location"
+        android:layout_width="260dp"
+        android:layout_height="wrap_content"
+        android:text="--"
+        app:layout_constraintEnd_toEndOf="@id/tv_connectionStatus"
+        app:layout_constraintTop_toTopOf="@id/tv_permissions_location" />
+
+    <TextView
+        android:id="@+id/tv_backgournd"
+        android:layout_width="260dp"
+        android:layout_height="wrap_content"
+        android:text="--"
+        app:layout_constraintEnd_toEndOf="@id/tv_connectionStatus"
+        app:layout_constraintTop_toTopOf="@id/tv_permissions_background" />
+
+    <TextView
+        android:id="@+id/tv_fine"
+        android:layout_width="260dp"
+        android:layout_height="wrap_content"
+        android:text="--"
+        app:layout_constraintEnd_toEndOf="@id/tv_connectionStatus"
+        app:layout_constraintTop_toTopOf="@id/tv_permissions_fine" />
+
+    <Button
+        android:id="@+id/btn_refresh_permission"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Refresh Permission"
+        app:layout_constraintEnd_toEndOf="@id/tv_fine"
+        app:layout_constraintTop_toBottomOf="@id/tv_permissions_fine" />
+
     <Button
         android:id="@+id/button_logout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="60dp"
         android:text="Logout"
-        app:layout_constraintStart_toEndOf="@id/button_start"
-        app:layout_constraintTop_toTopOf="@id/button_start"
-        />
+        app:layout_constraintEnd_toEndOf="@id/tv_ID"
+        app:layout_constraintTop_toBottomOf="@id/tv_ID" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

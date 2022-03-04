@@ -33,6 +33,7 @@ public class Utils extends Application {
     public static final int LOGIN_ERROR_CODE = 107;
     public static final int LOCATION_NOT_FOUND = 108;
     public static final int INTERNET_NOT_AVAILABLE = 109;
+    public static final int DOUBLE_LOGIN_DENIED = 110;
 
     // LocationRequest Values
     public final static int DEFAULT_INTERVAL = 1000;
@@ -57,6 +58,12 @@ public class Utils extends Application {
     // Service
     public static final int FOREGROUND_SERVICE_ID = 1012;
 
+    // Others
+    public static final String GRANTED = "GRANTED";
+    public static final String DENIED = "DENIED";
+    public static final String COARSE = "COARSE";
+    public static final String FINE = "FINE";
+
     public static final HashMap <Integer, String> ERROR_CODE = new HashMap<Integer, String>(){{
         put(GOOGLE_PLAY_SERVICES, "GOOGLE_PLAY_SERVICE NOT AVAILABLE");
         put(PERMISSION_FINE_LOCATION_CODE, "PRECICE LOCATION PERMISSION DENIED");
@@ -67,6 +74,7 @@ public class Utils extends Application {
         put(LOGIN_ERROR_CODE, "FAILED TO LOGIN");
         put(LOCATION_NOT_FOUND, "LOCATION NOT AVAILABLE");
         put(INTERNET_NOT_AVAILABLE, "INTERNET NOT AVAILABLE");
+        put(DOUBLE_LOGIN_DENIED, "ID ALREADY IN SERVICE");
     }};
 
 
