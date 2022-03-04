@@ -1,16 +1,22 @@
 package com.example.gpstrack;
 
+import android.annotation.SuppressLint;
 import android.app.Application;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 
 import com.google.android.gms.maps.model.LatLng;
 
+import java.net.NetworkInterface;
 import java.util.HashMap;
 
 public class Utils extends Application {
 
-
+    public static final String DATABASE_NAME = "fahrzeuge";
+    public static final String DATABSE_FIELD = "coords";
     // Login Strings
     public final static String LOGIN = "LOGIN";
     public final static String ID = "ID";
@@ -25,10 +31,13 @@ public class Utils extends Application {
     public static final int PERMISSION_INTERNET = 105;
     public static final int GPS_ERROR_CODE = 106;
     public static final int LOGIN_ERROR_CODE = 107;
+    public static final int LOCATION_NOT_FOUND = 108;
+    public static final int INTERNET_NOT_AVAILABLE = 109;
 
     // LocationRequest Values
     public final static int DEFAULT_INTERVAL = 1000;
     public final static int DEFAULT_FAST_INTERVAL = 1000;
+
 
 
     // Geofence
@@ -56,8 +65,11 @@ public class Utils extends Application {
         put(PERMISSION_INTERNET, "INTERNET NOT CONNECTED");
         put(GPS_ERROR_CODE, "GPS NOT AVAILABLE");
         put(LOGIN_ERROR_CODE, "FAILED TO LOGIN");
-        put(108, "SERVER NOT AVAILABLE");
+        put(LOCATION_NOT_FOUND, "LOCATION NOT AVAILABLE");
+        put(INTERNET_NOT_AVAILABLE, "INTERNET NOT AVAILABLE");
     }};
+
+
 
 
 }

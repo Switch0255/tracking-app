@@ -8,6 +8,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -63,15 +66,13 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         // Check if Google Play Services are available . Return if not
-        /*
+
         if(!checkGooglePlayService()){
             Toast.makeText(this,Utils.ERROR_CODE.get(Utils.GOOGLE_PLAY_SERVICES), Toast.LENGTH_SHORT).show();
             finish();
         }
-         */
 
         checkLogin(); // Check For Login
-
 
         // Initialize the Fields from Layout
         this.tv_connectionStatus = findViewById(R.id.tv_connectionStatus);
@@ -143,7 +144,7 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(this, Utils.ERROR_CODE.get(Utils.PERMISSION_FINE_LOCATION_CODE), Toast.LENGTH_SHORT).show();
                 }
                 else {
-                    Toast.makeText(this, "Location Tacking will not be Accurate", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, Utils.ERROR_CODE.get(Utils.PERMISSION_FINE_LOCATION_CODE), Toast.LENGTH_LONG).show();
                 }
                 break;
         }
@@ -258,8 +259,8 @@ public class MainActivity extends AppCompatActivity {
             this.tv_longitude.setText(String.valueOf(location.getLongitude()));
         }
         else{
-            this.tv_latitide.setText("Location not Detected");
-            this.tv_longitude.setText("Location not Detected");
+            this.tv_latitide.setText(Utils.ERROR_CODE.get(Utils.LOCATION_NOT_FOUND));
+            this.tv_longitude.setText(Utils.ERROR_CODE.get(Utils.LOCATION_NOT_FOUND));
             Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.GPS_ERROR_CODE), Toast.LENGTH_SHORT).show();
         }
     }
@@ -303,7 +304,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void checkInDB(String id){
-        DocumentReference docRef = FirebaseConnectivity.db.collection("fahrzeuge").document(id);
+        DocumentReference docRef = FirebaseConnectivity.db.collection(Utils.DATABASE_NAME).document(id);
         docRef.get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
             @Override
             public void onComplete(@NonNull Task<DocumentSnapshot> task) {

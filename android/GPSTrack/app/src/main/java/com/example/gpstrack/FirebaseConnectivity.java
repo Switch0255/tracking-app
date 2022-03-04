@@ -20,10 +20,11 @@ public class FirebaseConnectivity {
         DocumentReference docRef = db.collection("fahrzeuge").document(id);
 
         docRef
-                .update("coords", data)
+                .update(Utils.DATABSE_FIELD, data)
                 .addOnSuccessListener(new OnSuccessListener<Void>() {
                     @Override
                     public void onSuccess(Void aVoid) {
+
                         Log.d(TAG, "DocumentSnapshot successfully updated!");
                     }
                 })
