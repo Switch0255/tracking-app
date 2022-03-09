@@ -45,7 +45,7 @@ public class AppService extends Service{
         sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
         notificationBuilder = new NotificationCompat.Builder(getApplicationContext(), Utils.NOTIFICATION_CHANNEL_ID_SERVICE)
-                .setSmallIcon(R.drawable.ic_android_notification)
+                .setSmallIcon(R.drawable.ic_baseline_directions_car_24)
                 .setContentText(Utils.NOTIFICATION_TEXT_SERVICE)
                 .setContentTitle(Utils.NOTIFICATION_TITLE_SERVICE);
 
@@ -64,6 +64,9 @@ public class AppService extends Service{
         };
     }
 
+    /*
+     * Create a service and run in the background, restart automatically even if the app is closed due to memory error
+     */
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         startForeground(Utils.FOREGROUND_SERVICE_ID,notificationBuilder.build());

@@ -38,7 +38,9 @@ import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.util.Locale;
 
-
+/*
+ * Main Class used for tracking
+ */
 public class MainActivity extends AppCompatActivity {
 
     public static final String TAG = "MainActivity";
@@ -57,8 +59,7 @@ public class MainActivity extends AppCompatActivity {
     private String[] app_permissions = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION};
 
     private SharedPreferences sharedPreferences;
-    private boolean permissionCoarseLocationGranted;
-    private boolean permissionBackgroundLocation;
+
     /*
      * Create the App
      */
@@ -111,8 +112,12 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    /*
+     * Stop the service if it is running and remove the user id from automatic logging in.
+     * Go back to LoginActivity
+     *
+     */
     private void logout(View view) {
-
         stopService(view);
         sharedPreferences.edit().clear();
         Intent intent = new Intent(MainActivity.this, LoginActivity.class);
@@ -121,6 +126,9 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    /*
+     * Method for way to proceed when permission has been granted or denied
+     */
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -250,7 +258,7 @@ public class MainActivity extends AppCompatActivity {
 
     /*
      * Stop the Service, and thus update of location to the server.
-     * Remove the Geofencing
+     *
      */
     public  void stopService(View v){
         Intent serviceIntent = new Intent(this, AppService.class);
@@ -324,7 +332,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /*
-     *
+     * Check if id is valid or not
      */
     private void checkLogin(){
         sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
@@ -339,6 +347,9 @@ public class MainActivity extends AppCompatActivity {
         this.tv_id.setText(id);
     }
 
+    /*
+     * Check if the Id is in the Database
+     */
     private void checkInDB(String id){
         DocumentReference docRef = FirebaseConnectivity.db.collection(Utils.DATABASE_NAME).document(id);
         docRef.get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
@@ -358,6 +369,9 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /*
+     * Finish the MainActivity and return to LoginActivity
+     */
     private void goToLoginActivity(int errorCode){
         if(errorCode != 0){
             Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(errorCode), Toast.LENGTH_SHORT).show();
@@ -367,6 +381,9 @@ public class MainActivity extends AppCompatActivity {
         finish();
     }
 
+    /*
+     * Check if the internet connection is available
+     */
     private boolean checkInternet(){
         ConnectivityManager connectivityManager = getSystemService(ConnectivityManager.class);
         Network currentNetwork = connectivityManager.getActiveNetwork();

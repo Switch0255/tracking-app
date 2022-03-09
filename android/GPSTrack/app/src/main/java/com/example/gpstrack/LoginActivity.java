@@ -23,6 +23,9 @@ import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.util.Locale;
 
+/*
+ * Class for the Login in the app
+ */
 public class LoginActivity extends AppCompatActivity {
 
     EditText edit_ID;
@@ -45,9 +48,10 @@ public class LoginActivity extends AppCompatActivity {
         sharedPreferences = this.getSharedPreferences(Utils.LOGIN, MODE_PRIVATE);
         editor = sharedPreferences.edit();
 
-
-
-
+        /*
+         * Check the connection with the server and login.
+         *          if the connection is not available, make the user known that the internet is not available.
+         */
         btn_login.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -66,7 +70,18 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-
+    /*
+     * Login Method
+     *
+     * Make the user known of the Error of the input for login is empty or null
+     *
+     * When the input is not null or empty, check through the database if the input(Licence Plate number) exists in the database.
+     *      When login is successful, finish the activity so that the user can go back to login without logging out (see MainActivity -> logout())
+     *      Save the user name for further use so that the user only has to login once.
+     *
+     *      When login is unsuccessful, let the user know with a toast that login was not successful.
+     *
+     */
     private void login(String id) {
         if(id.equals(null) || id.equals("")){
             Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.LOGIN_ERROR_CODE), Toast.LENGTH_SHORT).show();
@@ -93,7 +108,7 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.LOGIN_ERROR_CODE), Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    Log.d(TAG, "get failed with ", task.getException());
+                    Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.LOGIN_ERROR_CODE), Toast.LENGTH_SHORT).show();
                 }
             }
         });

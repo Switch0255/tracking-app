@@ -1,6 +1,7 @@
 package com.example.gpstrack;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +14,9 @@ import com.google.android.gms.maps.model.LatLng;
 import java.net.NetworkInterface;
 import java.util.HashMap;
 
+/*
+ * Class for utilities/ immutable variables that can be used by any class
+ */
 public class Utils extends Application {
 
     public static final String DATABASE_NAME = "fahrzeuge";
@@ -39,8 +43,6 @@ public class Utils extends Application {
     public final static int DEFAULT_INTERVAL = 1000;
     public final static int DEFAULT_FAST_INTERVAL = 1000;
 
-
-
     // Geofence
     public static final LatLng GEOFENCE_LATLNG = new LatLng(50.5870, 8.6829);
     public static final float GEOFENCE_RADIUS = 1000;
@@ -63,7 +65,11 @@ public class Utils extends Application {
     public static final String DENIED = "DENIED";
     public static final String COARSE = "COARSE";
     public static final String FINE = "FINE";
+    private static int INTERVAL = 5000;
 
+    /*
+     * Codes and their Meanings for different circumstances
+     */
     public static final HashMap <Integer, String> ERROR_CODE = new HashMap<Integer, String>(){{
         put(GOOGLE_PLAY_SERVICES, "GOOGLE_PLAY_SERVICE NOT AVAILABLE");
         put(PERMISSION_FINE_LOCATION_CODE, "PRECICE LOCATION PERMISSION DENIED");
@@ -77,7 +83,13 @@ public class Utils extends Application {
         put(DOUBLE_LOGIN_DENIED, "ID ALREADY IN SERVICE");
     }};
 
+    public static int getInterval(){
+        return INTERVAL;
+    }
 
+    public static void setInterval(int interval){
+        INTERVAL = interval;
+    }
 
 
 }
