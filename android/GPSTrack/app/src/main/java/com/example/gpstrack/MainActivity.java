@@ -55,9 +55,6 @@ public class MainActivity extends AppCompatActivity {
     private LocationCallback locationCallback;
     protected Location mlocation;
 
-    private AppMapFragment fragment;
-    private String[] app_permissions = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION};
-
     private SharedPreferences sharedPreferences;
 
     /*
@@ -91,8 +88,6 @@ public class MainActivity extends AppCompatActivity {
         this.btn_refresh_permission = findViewById(R.id.btn_refresh_permission);
 
 
-        //initMapFragment();                          // Initialize the MapFragement
-
         createNotificationChannel(Utils.NOTIFICATION_CHANNEL_ID_SERVICE, Utils.NOTIFICATION_CHANNEL_NAME_SERVICE, NotificationManager.IMPORTANCE_LOW);         // Create a NotificationChannel used by the Service
         createNotificationChannel(Utils.NOTIFICATION_CHANNEL_ID_GEOFENCE, Utils.NOTIFICATION_CHANNEL_NAME_GEOFENCE, NotificationManager.IMPORTANCE_LOW);        // Create a NotificationChannel used by Geofence
         btn_start.setOnClickListener(this::startService);       // call startServicer(View v) method when clicked
@@ -123,9 +118,7 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = new Intent(MainActivity.this, LoginActivity.class);
         startActivity(intent);
         finish();
-
     }
-
     /*
      * Method for way to proceed when permission has been granted or denied
      */
@@ -214,16 +207,6 @@ public class MainActivity extends AppCompatActivity {
         this.locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
     }
 
-    /*
-     * Initialize the Map Fragment in the app
-     */
-    private void initMapFragment(){
-        fragment = new AppMapFragment();
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.frame_layout, fragment)
-                .commit();
-    }
 
     /*
      * Create a notification channel that can be used by the app
@@ -253,7 +236,6 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.PERMISSION_BACKGROUND_LOCATION), Toast.LENGTH_SHORT).show();
         }
 
-//        fragment.addGeofence(Utils.GEOFENCE_LATLNG, Utils.GEOFENCE_RADIUS);
     }
 
     /*
@@ -263,14 +245,7 @@ public class MainActivity extends AppCompatActivity {
     public  void stopService(View v){
         Intent serviceIntent = new Intent(this, AppService.class);
         stopService(serviceIntent);
-        /*
-        fragment.getGeofencingClient().removeGeofences(fragment.getPendingIntent()).addOnSuccessListener(this, new OnSuccessListener<Void>() {
-            @Override
-            public void onSuccess(Void unused) {
-                Toast.makeText(getApplicationContext(), "Stopped", Toast.LENGTH_SHORT).show();
-            }
-        });
-         */
+
     }
 
     /*
@@ -327,8 +302,6 @@ public class MainActivity extends AppCompatActivity {
             this.tv_background.setText(Utils.GRANTED);
         }
 
-
-
     }
 
     /*
@@ -341,33 +314,27 @@ public class MainActivity extends AppCompatActivity {
             goToLoginActivity(0);
         }
         else{
-            checkInDB(id);
+            DocumentReference docRef = FirebaseConnectivity.db.collection(Utils.DATABASE_NAME).document(id);
+            docRef.get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
+                @Override
+                public void onComplete(@NonNull Task<DocumentSnapshot> task) {
+                    if (task.isSuccessful()) {
+                        DocumentSnapshot document = task.getResult();
+                        if (document.exists()) {
+
+                        } else {
+                            goToLoginActivity(Utils.LOGIN_ERROR_CODE);
+                        }
+                    } else {
+                        Log.d(TAG, "get failed with ", task.getException());
+                    }
+                }
+            });
         }
         this.tv_id = findViewById(R.id.tv_ID);
         this.tv_id.setText(id);
     }
 
-    /*
-     * Check if the Id is in the Database
-     */
-    private void checkInDB(String id){
-        DocumentReference docRef = FirebaseConnectivity.db.collection(Utils.DATABASE_NAME).document(id);
-        docRef.get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
-            @Override
-            public void onComplete(@NonNull Task<DocumentSnapshot> task) {
-                if (task.isSuccessful()) {
-                    DocumentSnapshot document = task.getResult();
-                    if (document.exists()) {
-
-                    } else {
-                        goToLoginActivity(Utils.LOGIN_ERROR_CODE);
-                    }
-                } else {
-                    Log.d(TAG, "get failed with ", task.getException());
-                }
-            }
-        });
-    }
 
     /*
      * Finish the MainActivity and return to LoginActivity
@@ -383,6 +350,9 @@ public class MainActivity extends AppCompatActivity {
 
     /*
      * Check if the internet connection is available
+     *
+     * NET_CAPABILITY_VALIDATED means that internet is available and can be accessed by the app
+     *
      */
     private boolean checkInternet(){
         ConnectivityManager connectivityManager = getSystemService(ConnectivityManager.class);

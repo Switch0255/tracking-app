@@ -1,7 +1,5 @@
 package com.example.gpstrack;
 
-import static com.example.gpstrack.MainActivity.TAG;
-
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
@@ -28,14 +26,11 @@ import java.util.Locale;
  */
 public class LoginActivity extends AppCompatActivity {
 
-    EditText edit_ID;
-    Button btn_login;
+    EditText edit_ID; // For Input
+    Button btn_login; // Button for login
 
     SharedPreferences sharedPreferences;
     SharedPreferences.Editor editor;
-
-    private boolean internetAvailable;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
