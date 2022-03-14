@@ -3,7 +3,6 @@ package com.example.gpstrack;
 import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -36,8 +35,6 @@ import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 
-import java.util.Locale;
-
 /*
  * Main Class used for tracking
  */
@@ -46,14 +43,14 @@ public class MainActivity extends AppCompatActivity {
     public static final String TAG = "MainActivity";
 
     // TEXT VIEWS
-    private TextView tv_latitide, tv_longitude, tv_connectionStatus, tv_id, tv_location, tv_background, tv_fine;
+    private TextView tv_latitude, tv_longitude, tv_connectionStatus, tv_id, tv_location, tv_background, tv_fine;
     // BUTTONS
     private Button btn_start, btn_stop, btn_logout, btn_refresh_permission;
 
     private FusedLocationProviderClient fusedLocationProviderClient;
     private LocationRequest locationRequest;
     private LocationCallback locationCallback;
-    protected Location mlocation;
+    protected Location location;
 
     private SharedPreferences sharedPreferences;
 
@@ -77,7 +74,7 @@ public class MainActivity extends AppCompatActivity {
         // Initialize the Fields from Layout
         this.tv_connectionStatus = findViewById(R.id.tv_connectionStatus);
         this.tv_longitude = findViewById(R.id.tv_Longitude);
-        this.tv_latitide = findViewById(R.id.tv_Latitude);
+        this.tv_latitude = findViewById(R.id.tv_Latitude);
         this.tv_location = findViewById(R.id.tv_location);
         this.tv_background = findViewById(R.id.tv_backgournd);
         this.tv_fine = findViewById(R.id.tv_fine);
@@ -90,7 +87,7 @@ public class MainActivity extends AppCompatActivity {
 
         createNotificationChannel(Utils.NOTIFICATION_CHANNEL_ID_SERVICE, Utils.NOTIFICATION_CHANNEL_NAME_SERVICE, NotificationManager.IMPORTANCE_LOW);         // Create a NotificationChannel used by the Service
         createNotificationChannel(Utils.NOTIFICATION_CHANNEL_ID_GEOFENCE, Utils.NOTIFICATION_CHANNEL_NAME_GEOFENCE, NotificationManager.IMPORTANCE_LOW);        // Create a NotificationChannel used by Geofence
-        btn_start.setOnClickListener(this::startService);       // call startServicer(View v) method when clicked
+        btn_start.setOnClickListener(this::startService);       // call startService(View v) method when clicked
         btn_stop.setOnClickListener(this :: stopService);       // call stopService(View v) method when clicked
         btn_logout.setOnClickListener(this :: logout);
         btn_refresh_permission.setOnClickListener(new View.OnClickListener() {
@@ -134,7 +131,7 @@ public class MainActivity extends AppCompatActivity {
                             @Override
                             public void onSuccess(Location location) {
                                 // Permission Granted
-                                mlocation = location;
+                                MainActivity.this.location = location;
                             }
                         });
                     }
@@ -155,8 +152,11 @@ public class MainActivity extends AppCompatActivity {
                 if(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED){
                     this.tv_fine.setText(Utils.GRANTED);
                 }
-                else {
+                else if(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_DENIED){
                     Toast.makeText(this, Utils.ERROR_CODE.get(Utils.PERMISSION_FINE_LOCATION_CODE), Toast.LENGTH_LONG).show();
+                    this.tv_fine.setText(Utils.GRANTED);
+                }
+                else {
                     this.tv_fine.setText(Utils.DENIED);
                 }
                 break;
@@ -175,8 +175,8 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onSuccess(Location location) {
                     // Permission Granted
-                    mlocation = location;
-                    updateUI(mlocation);
+                    MainActivity.this.location = location;
+                    updateUI(MainActivity.this.location);
                 }
             });
         }
@@ -191,8 +191,8 @@ public class MainActivity extends AppCompatActivity {
             public void onLocationResult(@NonNull LocationResult locationResult) {
                 super.onLocationResult(locationResult);
                 if (locationResult == null) return;
-                mlocation = locationResult.getLastLocation();
-                updateUI(mlocation);
+                location = locationResult.getLastLocation();
+                updateUI(location);
             }
         };
     }
@@ -253,11 +253,11 @@ public class MainActivity extends AppCompatActivity {
      */
     private void updateUI(Location location){
         if(location != null){
-            this.tv_latitide.setText(String.valueOf(location.getLatitude()));
+            this.tv_latitude.setText(String.valueOf(location.getLatitude()));
             this.tv_longitude.setText(String.valueOf(location.getLongitude()));
         }
         else{
-            this.tv_latitide.setText(Utils.ERROR_CODE.get(Utils.LOCATION_NOT_FOUND));
+            this.tv_latitude.setText(Utils.ERROR_CODE.get(Utils.LOCATION_NOT_FOUND));
             this.tv_longitude.setText(Utils.ERROR_CODE.get(Utils.LOCATION_NOT_FOUND));
             Toast.makeText(getApplicationContext(), Utils.ERROR_CODE.get(Utils.GPS_ERROR_CODE), Toast.LENGTH_SHORT).show();
         }

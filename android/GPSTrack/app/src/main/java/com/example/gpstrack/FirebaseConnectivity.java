@@ -17,7 +17,7 @@ public class FirebaseConnectivity {
 
     public static void writeData(List<LightLocation> data, String id){
 
-        DocumentReference docRef = db.collection("fahrzeuge").document(id);
+        DocumentReference docRef = db.collection(Utils.DATABASE_NAME).document(id);
 
         docRef
                 .update(Utils.DATABSE_FIELD, data)

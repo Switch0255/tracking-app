@@ -40,8 +40,8 @@ public class Utils extends Application {
     public static final int DOUBLE_LOGIN_DENIED = 110;
 
     // LocationRequest Values
-    public final static int DEFAULT_INTERVAL = 1000;
-    public final static int DEFAULT_FAST_INTERVAL = 1000;
+    public final static int DEFAULT_INTERVAL = 3000;
+    public final static int DEFAULT_FAST_INTERVAL = 3000;
 
     // Geofence
     public static final LatLng GEOFENCE_LATLNG = new LatLng(50.5870, 8.6829);
@@ -65,7 +65,8 @@ public class Utils extends Application {
     public static final String DENIED = "DENIED";
     public static final String COARSE = "COARSE";
     public static final String FINE = "FINE";
-    private static int INTERVAL = 5000;
+    private static final int TOTAL_SAVED_SECONDS = 600;
+    private static final int LOCATION_LIST_SIZE = DEFAULT_INTERVAL * TOTAL_SAVED_SECONDS / 1000;
 
     /*
      * Codes and their Meanings for different circumstances
@@ -83,13 +84,6 @@ public class Utils extends Application {
         put(DOUBLE_LOGIN_DENIED, "ID ALREADY IN SERVICE");
     }};
 
-    public static int getInterval(){
-        return INTERVAL;
-    }
-
-    public static void setInterval(int interval){
-        INTERVAL = interval;
-    }
 
 
 }

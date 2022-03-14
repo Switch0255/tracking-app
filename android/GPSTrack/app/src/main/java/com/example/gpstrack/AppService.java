@@ -32,7 +32,6 @@ public class AppService extends Service{
     private SharedPreferences sharedPreferences;
 
     private NotificationCompat.Builder notificationBuilder;
-    // Notification ID for ForegroundService
 
     private List<LightLocation> locationList = new ArrayList<>();
 
@@ -80,9 +79,9 @@ public class AppService extends Service{
     private void getLocationUpdates(){
         LocationRequest locationRequest = LocationRequest.create();
         locationRequest
-                .setInterval(10000)
+                .setInterval(Utils.DEFAULT_INTERVAL)
                 .setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY)
-                .setFastestInterval(10000);
+                .setFastestInterval(Utils.DEFAULT_FAST_INTERVAL);
         // Use try catch block because fusedLocationProvider needs Permission to ACCESS_FINE_LOCATION to get current location
         try{
             fusedLocationProviderClient.requestLocationUpdates(locationRequest, locationCallback, Looper.myLooper());
